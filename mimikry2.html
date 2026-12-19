@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mimikry 2.0 – prompts to image and video</title>
+<meta name="claude:search" content="mimikry turns uploaded photos into reusable image-generation prompts using the Gemini API. Add up to 20 images, pick a style and points of focus, customize and rewrite each prompt, then copy or export them. Dark interface with emerald accents. Also known as an image-to-prompt or reverse image prompt generator.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2313161c' stroke='%23232833' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='38' font-weight='900'%3Em%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#0b0d10;--card:#13161c;--line:#232833;--acc:#10b981;--mut:#9ca3af;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#f3f4f6;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:7rem}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:30;background:rgba(11,13,16,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 128px 14px 16px}
+.logo{font-size:30px;font-weight:900;letter-spacing:-.055em;color:#fff;line-height:1}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.between{justify-content:space-between}.end{justify-content:flex-end}.grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.btn,.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:#e5e7eb}
+.chip{background:#050608;padding:6px 12px;color:#d1d5db}.btn.sm{padding:3px 9px;font-size:11px}
+.btn:hover:not(:disabled){border-color:var(--acc)}.chip:hover{border-color:#3a4252}.btn.danger:hover{border-color:#ef4444;color:#fca5a5}
+.btn.on,.chip.on{background:rgba(16,185,129,.18);border-color:var(--acc);color:#6ee7b7}
+.btn.copy{background:#2563eb;border-color:#3b82f6;color:#fff;font-weight:700}.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--acc);color:#000}
+input[type=text],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)}select{width:auto}textarea{line-height:1.6;resize:vertical;min-height:104px}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.drop{display:flex;align-items:center;gap:12px;padding:10px 16px;border:2px dashed rgba(16,185,129,.5);border-radius:16px;background:var(--bg);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(16,185,129,.06)}.drop b{display:block;font-size:13px}.drop small{color:var(--mut);font-size:11px}
+.plus{width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);display:grid;place-items:center;font-size:24px;color:var(--acc)}
+.mid{flex:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.spacer{width:96px;height:80px;flex:none}
+.style{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:12px;color:var(--mut)}
+#gen{position:fixed;top:16px;right:16px;z-index:50;width:96px;height:96px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,#10b981,#0d9488);font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 10px 30px -5px rgba(16,185,129,.45)}
+#gen:hover:not(:disabled){transform:scale(1.04)}#gen:disabled{opacity:.55;cursor:not-allowed}
+.h2{font-size:12px;font-weight:700;color:var(--mut)}.badge{padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.badge.done,.badge.processing,.badge.on{background:rgba(16,185,129,.15);border-color:var(--acc);color:#6ee7b7}.badge.error{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5}
+#drawer{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#drawer.open{display:block}
+.sec{margin-bottom:20px}.sec>.h2{color:var(--acc);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(11,13,16,.6)}.cat.on{border-color:rgba(16,185,129,.55);background:var(--bg)}
+.chk{display:flex;align-items:center;gap:8px;flex:1;font-weight:600;font-size:12px;cursor:pointer}.chk input{accent-color:var(--acc);width:16px;height:16px}
+.opts{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:6px}.opts .chip{font-size:11px;padding:4px 9px}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#2dd4bf);transition:width .3s}
+.item{position:relative;display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px;cursor:pointer}
+.item.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 24px -4px rgba(16,185,129,.35)}.item.proc{border-color:var(--acc)}
+.item.sel::before{content:"✓";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#000;font-weight:900;display:grid;place-items:center}
+.thumb{width:192px;height:192px;flex:none;background:#07090c;border:1px solid var(--line);border-radius:12px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.nm{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+.err{font-size:12px;color:#fca5a5;background:rgba(127,29,29,.35);border:1px solid rgba(239,68,68,.4);border-radius:12px;padding:8px 12px}
+#sel{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;background:rgba(21,26,34,.96);border:1px solid rgba(16,185,129,.6);border-radius:16px;padding:10px 14px;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.8);padding:16px}.modal.open{display:flex}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;max-width:440px;padding:22px;display:flex;flex-direction:column;gap:14px}.dlg label{font-size:12px;font-weight:600}.dlg p{margin:6px 0 0;font-size:11px;color:var(--mut)}
+#lb img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px}#lb{flex-direction:column;gap:10px;font-size:12px}
+#toasts{position:fixed;bottom:20px;right:20px;z-index:70;display:flex;flex-direction:column;gap:8px;max-width:320px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}.toast.success{border-color:var(--acc);color:#a7f3d0}.toast.error{border-color:#ef4444;color:#fecaca}
+@media(max-width:700px){.item{flex-direction:column}.thumb{margin:0 auto}#gen{width:76px;height:76px;font-size:10px}header .wrap{padding-right:100px}.spacer{display:none}}
+@media(max-width:1023px){.spacer{display:none}}
+.thumb{position:relative;cursor:pointer}.zoom{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.7)}.empty{text-align:center;padding:40px 0;color:#6b7280;font-size:13px}.item{cursor:default}
+header .wrap.hd{padding:14px 16px}
+.dropsec{margin-top:18px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.drop{width:100%;flex-direction:column;justify-content:center;text-align:center;padding:56px 16px;gap:10px}
+.drop .plus{width:56px;height:56px;font-size:30px}.drop b{font-size:17px}.drop small{font-size:12px}
+.drop.compact{flex-direction:row;padding:12px 16px;justify-content:flex-start;text-align:left}.drop.compact .plus{width:36px;height:36px;font-size:22px}.drop.compact b{font-size:13px}.drop.compact small{display:none}
+.opthead{display:flex;width:100%;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:0}.opthead b{font-size:14px}.opthead .row{flex:1;gap:6px}.chev{color:var(--mut);transition:transform .2s}
+.sec .h2{color:var(--mut);margin:0}.sec>.h2{margin-bottom:8px}.sec .row.between{margin-bottom:0}
+#sel{bottom:0;left:0;right:0;transform:none;border-radius:16px 16px 0 0;border-width:1px 0 0;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px max(16px,calc((100% - 1168px)/2))}
+#sel #gen{position:static;width:auto;height:auto;border-radius:12px;padding:10px 20px;font-size:13px;box-shadow:none;background:var(--acc);color:#000}
+.item{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start;cursor:default}.item.sel::before{content:none}
+.thumb{width:120px;height:120px;position:relative;cursor:zoom-in}.cb{position:absolute;top:6px;left:6px;width:20px;height:20px;accent-color:var(--acc);cursor:pointer;z-index:2}
+.btn.icon{padding:8px 11px}.btn.primary{background:var(--acc);border-color:var(--acc);color:#000;font-weight:700}
+.toast{pointer-events:auto}.toast .btn{margin-left:8px}
+@media(max-width:700px){.item{grid-template-columns:88px 1fr}.thumb{width:88px;height:88px;margin:0}}
+body{padding-bottom:9rem}
+#gen{position:fixed;top:auto;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;height:auto;z-index:55;border-radius:999px;padding:14px 24px;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 10px 30px -5px rgba(16,185,129,.55),0 0 0 1px rgba(16,185,129,.4)}
+#sel{left:16px;right:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:none;border-radius:16px;border-width:1px;padding:8px 12px}
+@media(max-width:700px){#sel{right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);justify-content:space-between}}
+.h2,.sec .h2{font-size:15px;font-weight:900;letter-spacing:-.035em;color:#34d399}
+#pw .h2{font-size:12px;font-weight:700;letter-spacing:0}
+.opthead b{font-size:17px;font-weight:900;letter-spacing:-.04em;color:#34d399}
+.btn.grad{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#facc15,#a855f7) border-box;color:#f3f4f6;font-weight:700}
+.btn.grad:hover:not(:disabled){border-color:transparent;filter:brightness(1.2)}
+.rwbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.note{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}header{top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(11,13,16,.93);z-index:31}
+.rwdlg{max-width:760px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+body{padding-bottom:10rem}
+#toasts{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto;right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:min(92vw,440px)}
+.toast{border-radius:22px;padding:10px 18px;text-align:center;animation:tin .22s ease;transition:opacity .25s,transform .25s}
+.toast.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+.btn{font-weight:700}.btn.on{font-weight:800}
+.btn.solid,.btn.primary{background:linear-gradient(135deg,#10b981,#0d9488);border-color:transparent;color:#fff;font-weight:900;letter-spacing:-.02em;box-shadow:0 6px 18px -6px rgba(16,185,129,.55)}
+.btn.solid:hover:not(:disabled),.btn.primary:hover:not(:disabled){border-color:transparent;filter:brightness(1.1)}
+#gen{width:112px;height:112px;padding:0;border-radius:50%;font-size:17px;font-weight:900;letter-spacing:-.035em;line-height:1.15;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#gen small{display:block;font-size:12px;font-weight:800;letter-spacing:0;opacity:.92}
+@media(max-width:700px){#gen{width:98px;height:98px;font-size:15px}#sel{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)}}
+.tabs{display:flex;margin:18px 0 0;overflow-x:auto}.tabs button{flex:1;white-space:nowrap;padding:11px 14px;font-size:13px;font-weight:900;letter-spacing:-.02em}
+#rwA,#rwB,#genView{display:none}
+body.v-rw #rwA,body.v-rw #rwB,body.v-gen #genView{display:block}
+body.v-rw .dropsec,body.v-rw #pw,body.v-rw #cards,body.v-rw #gen,body.v-rw #sel,body.v-gen .dropsec,body.v-gen #altSec,body.v-gen #pw,body.v-gen #cards,body.v-gen #gen,body.v-gen #sel{display:none!important}
+.cat b{font-size:13px;font-weight:800}.chev{font-size:12px;font-weight:800;color:#34d399}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="row" style="gap:12px"><span class="logo">mimikry <span style="font-size:.5em;color:#34d399;letter-spacing:0">2.0</span></span><span class="badge" id="cnt">0 / 20 Images</span></div>
+  <div class="row">
+    <button class="btn on" id="copyAll" hidden>Copy all prompts</button><button class="btn" id="txtBtn" hidden>TXT</button><button class="btn" id="jsonBtn" hidden>JSON</button><button class="btn danger" id="clearBtn" hidden>Clear all</button>
+    <button class="btn" id="apiBtn"><span id="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:6px"></span>API &amp; Model</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="seg tabs" id="tabs"><button id="tImg" class="on">Prompt from image</button><button id="tRw">Rewrite prompt</button><button id="tGen">Generate image &amp; video</button></div>
+  <section class="dropsec">
+    <label class="drop" id="drop"><input type="file" id="file" multiple accept="image/*,.heic,.heif,.avif" hidden>
+      <span class="plus">+</span><span><b id="dropT"></b><small>Up to 20 images · JPEG, PNG, WEBP, AVIF, HEIC</small></span></label>
+    <button class="btn on" id="keyHint" hidden>Add your Gemini API key to get started</button>
+  </section>
+
+  <section class="panel" id="rwA">
+    <div class="h2">Paste a prompt</div>
+    <textarea id="rwIn" rows="6" placeholder="Paste your prompt here, choose what to change in Customize below, then tap Rewrite prompt." style="margin-top:8px"></textarea>
+  </section>
+
+  <section class="panel" id="altSec">
+    <button class="opthead" id="altToggle"><b>Customize</b><span class="row" id="optSum"></span><span class="chev" id="chev">▾</span></button>
+    <div id="drawer">
+      <div class="sec"><div class="row"><button class="chip" id="ignTxt">Ignore text in image</button><small style="color:var(--mut)">Skips lettering on clothes, logos, captions and text around screenshots.</small></div></div>
+      <div class="sec"><div class="h2">Output</div>
+        <div class="row"><div class="seg"><button id="lenS">Standard</button><button id="lenD">Extra detailed</button></div>
+          <button class="btn" id="mature"></button>
+          <div class="style">Style <div class="seg"><button id="stA">Auto</button><button id="stM">Manual</button></div><select id="stSel"></select></div></div></div>
+      <div class="sec"><div class="row between"><div class="h2">Points of focus</div><button class="btn sm" id="clrFocus">Clear</button></div>
+        <div class="row" id="hints" style="margin:8px 0"></div><input type="text" id="focusText" placeholder="Anything else to focus on…"></div>
+      <div class="sec"><div class="h2">Customize and rewrite</div><div id="rwTop"></div></div>
+      <div class="row end"><button class="btn sm" id="collapseBtn">▲ Collapse</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="rwB">
+    <div class="row end"><button class="btn solid" id="rwGo">Rewrite prompt</button></div>
+    <div class="h2" style="margin-top:12px">Rewritten prompt</div>
+    <textarea id="rwOut" rows="8" placeholder="The rewritten prompt appears here." style="margin-top:8px"></textarea>
+    <div class="row end" style="margin-top:10px"><button class="btn primary" id="rwCopy">Copy prompt</button></div>
+  </section>
+
+  <section class="panel" id="genView">
+    <div class="h2">Generate image &amp; video</div>
+    <p style="color:var(--mut);margin:8px 0 0">Coming next. For now, use <b>Create image / video</b> under any finished prompt in Prompt from image: it copies the prompt and opens Krea, Kling, Hailuo and more.</p>
+  </section>
+
+  <div class="panel" id="pw" hidden>
+    <div class="row between h2"><span id="pt" style="color:#6ee7b7"></span><span id="pc"></span></div>
+    <div class="bar"><i id="pb"></i></div>
+  </div>
+
+  <section id="cards" hidden></section>
+</main>
+
+<div id="sel" hidden>
+  <div class="row"><b id="selN" style="font-size:13px"></b><button class="btn sm" id="selAll">Select all</button><button class="btn sm" id="selClr">Clear</button></div>
+  <button class="btn" id="selAlt">Alter selected</button>
+</div>
+
+<button id="gen" type="button"></button>
+
+<div class="modal" id="api"><div class="dlg">
+  <div class="row between"><b>API key &amp; model</b><button class="btn sm" id="apiX">✕</button></div>
+  <div><label for="key">Gemini API key (kept only in this browser)</label><input type="password" id="key" placeholder="AIzaSy…" autocomplete="off">
+    <p>Get a free key at aistudio.google.com. It is saved in this browser and reused next time. If your browser forgets it, paste it into EMBEDDED_KEY at the top of this file's script (personal copy only, don't share that copy). Requests go straight from your browser to Google.</p></div>
+  <div><label for="mdl">Model</label><br><select id="mdl"></select>
+    <p>If a model is unavailable, mimikry falls back to gemini-3.5-flash-lite.</p></div>
+  <div class="row end"><button class="btn" id="apiTest">Test connection</button><button class="btn" id="apiCancel">Cancel</button><button class="btn solid on" id="apiSave">Save settings</button></div>
+</div></div>
+
+<div class="modal" id="rwModal"><div class="dlg rwdlg">
+  <div class="row between"><b id="rwTitle" style="font-size:15px"></b><button class="btn sm" id="rwX">✕</button></div>
+  <div id="rwBody" style="display:flex;flex-direction:column;gap:10px"></div>
+</div></div>
+
+<div class="modal" id="mkModal"><div class="dlg rwdlg">
+  <div class="row between"><b id="mkTitle" style="font-size:15px"></b><button class="btn sm" id="mkX">✕</button></div>
+  <div class="seg" style="align-self:flex-start"><button id="mkImg" class="on">Image</button><button id="mkVid">Video</button></div>
+  <div class="row" id="mkVidBar" hidden><button class="btn on" id="mkMake">✦ Make video version</button><small style="color:var(--mut)">Adds camera and subject motion</small></div>
+  <textarea id="mkText" rows="7"></textarea>
+  <div class="h2">Copy prompt and open</div>
+  <div class="row" id="mkTargets"></div>
+  <small style="color:var(--mut)">Each site uses its own free credits and content rules. Paste the prompt there.</small>
+</div></div>
+
+<div class="modal" id="lb"><button class="btn" id="lbX" style="position:fixed;top:16px;right:16px">✕</button><img id="lbImg" alt="Preview"><span id="lbCap"></span></div>
+<div id="toasts"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// Optional, personal copy only: paste your Gemini API key between the quotes to never be asked for it.
+const EMBEDDED_KEY='';
+const MAX=20,CONC=2,KEY='mimikry_gemini_api_key',MKEY='mimikry_gemini_model',DEF='gemini-3.5-flash-lite';
+const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash'];
+const STYLES=['Smartphone','Professional camera','Studio photo','Webcam quality'];
+const FOCUS={
+'Body / Bodies':'describe each body in detail: shape, build, proportions, and the apparent ethnicity or nationality where it can be judged from the photo',
+'Unique face':'capture the distinctive facial features: face shape, eyes, brows, nose, lips, jawline, cheekbones, freckles, moles and any asymmetry',
+'Skin':'describe skin colour and undertone, texture, pores, quality, sheen, blemishes and tan lines',
+'Facial expression':'describe the expression, mouth, brow, gaze direction and the emotion conveyed',
+'Hair / Hairstyle':'identify the haircut and style, length, colour, texture, parting, stray or loose strands, and whether it looks messy or tidy',
+'Clothing & Fabrics':'name each garment and its type, cut and shape, materials, colours and patterns, and whether it is crumpled or tidy',
+'Lighting & Shadows':'describe light direction, quality and colour temperature, shadow shape and softness, and highlights',
+'Camera style':'identify the photographic style: camera type, lens, depth of field, grain, colour grading and processing',
+'Composition':'identify the shot type (close-up, upper body, portrait, full body), camera angle and height, subject placement and cropping'};
+const HINTS=Object.keys(FOCUS);
+const CATS=[
+['hair','Hair','e.g., long wavy chestnut hair, messy bun...','tousled shoulder-length dark waves'],
+['face','Face','e.g., soft features, high cheekbones, freckles...','soft oval face with subtle freckles'],
+['body','Body','e.g., slim athletic build, curvy, broad shoulders...','athletic toned physique'],
+['ethnicity','Ethnicity','e.g., Mediterranean, East Asian, mixed heritage...','Mediterranean'],
+['height','Height','e.g., tall, petite, around 170 cm...','tall and slender'],
+['mood','Mood','e.g., intimate, serene, playful...','intimate and serene'],
+['expression','Expression','e.g., soft smile, intense gaze...','relaxed natural half-smile'],
+['age','Age','e.g., early 20s, mid 30s...','late 20s'],
+['pose','Pose','e.g., standing, leaning on a wall, seated...','standing with weight on one leg'],
+['action','Action','e.g., walking, laughing, stretching...','walking mid-stride'],
+['clothes','Clothes','e.g., linen shirt, black swimwear...','minimalist tailored neutral outfit'],
+['accessories','Accessories','e.g., gold necklace, sunglasses...','subtle silver hoop earrings'],
+['background','Background / Setting','e.g., sunlit balcony, studio...','sun-drenched minimalist interior'],
+['lighting','Lighting','e.g., golden hour rim light, softbox...','warm natural window light'],
+['composition','Composition','e.g., close-up, upper body, low angle...','medium three-quarter portrait'],
+['palette','Colour palette','e.g., warm earth tones, muted teal...','muted warm earth tones']];
+
+let items=[],sel=new Set(),busy=false,tm,rwOpen=null,view='img',rwItem={text:'',alt:{}},rwTa=null,rwUndo=null;
+let S={v:2,ign:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
+const initAlt=()=>CATS.forEach(c=>{if(!S.alt[c[0]])S.alt[c[0]]={on:false,val:''}});initAlt();
+
+const ls={get:k=>{let v='';try{v=(localStorage.getItem(k)||'').trim()}catch{}return v||(k===KEY?EMBEDDED_KEY.trim():'')},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+const model=()=>{const m=ls.get(MKEY);return MODELS.includes(m)?m:DEF};
+const fmt=b=>!b||b<1024?(b||0)+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+
+const framed=(()=>{try{return window.self!==window.top}catch{return true}})();
+const NETERR=()=>framed?"This hosted page cannot reach Google, because outside requests are blocked here. Open your downloaded mimikry.html in your own browser to generate prompts.":"Couldn't reach Google. Check your internet or VPN, pause any ad blocker, privacy extension or antivirus web shield for this page, then press Remix to retry.";
+async function testKey(){
+  const k=$('key').value.trim()||ls.get(KEY);if(!k)return toast('Enter your API key first.','error');toast('Testing connection…');
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':k}});
+    if(r.ok)toast('Connected. Your key works.','success');else{let m='HTTP '+r.status;try{m=(await r.json()).error.message}catch{}toast(m,'error')}}
+  catch{toast(NETERR(),'error')}}
+// ---- persistence (IndexedDB) ----
+const db=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no();const r=indexedDB.open('mimikryDB',1);r.onupgradeneeded=()=>r.result.createObjectStore('session');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function save(){try{const d=await db();d.transaction('session','readwrite').objectStore('session').put({items,S},'current2')}catch{}}
+const saveSoon=()=>{clearTimeout(tm);tm=setTimeout(save,400);renderSum()};
+async function load(){try{const d=await db();return await new Promise(ok=>{const r=d.transaction('session').objectStore('session').get('current2');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch{return null}}
+async function wipe(){try{const d=await db();d.transaction('session','readwrite').objectStore('session').delete('current2')}catch{}}
+
+async function keyBackup(v){try{const d=await db();const st=d.transaction('session','readwrite').objectStore('session');v?st.put(v,'apikey'):st.delete('apikey')}catch{}}
+async function keyRestore(){try{const d=await db();return await new Promise(ok=>{const r=d.transaction('session').objectStore('session').get('apikey');r.onsuccess=()=>ok(r.result||'');r.onerror=()=>ok('')})}catch{return''}}
+function toast(m,t){const e=el('div','toast '+(t||''),m);$('toasts').append(e);setTimeout(()=>e.classList.add('out'),2900);setTimeout(()=>e.remove(),3200)}
+
+// ---- images ----
+const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no();r.readAsDataURL(f)});
+async function prep(f){
+  const ext=(f.name||'').split('.').pop().toLowerCase();
+  const mime=f.type&&f.type.startsWith('image/')?f.type:({heic:'image/heic',heif:'image/heif'}[ext]||'image/jpeg');
+  const raw=await readURL(f),fb={dims:'Original',url:raw,mime};
+  return new Promise(ok=>{
+    const img=new Image(),t=setTimeout(()=>ok(fb),5000);
+    img.onload=()=>{clearTimeout(t);try{
+      const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1400/Math.max(w,h)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      const u=c.toDataURL('image/jpeg',.88);ok(u.length>30?{dims:w+'×'+h,url:u,mime:'image/jpeg'}:fb)}catch{ok(fb)}};
+    img.onerror=()=>{clearTimeout(t);ok(fb)};img.src=raw})}
+async function addFiles(list){
+  const room=MAX-items.length;if(room<=0)return toast('Maximum of '+MAX+' images reached.','error');
+  const ok=[...list].filter(f=>(f.type||'').startsWith('image/')||/\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i.test(f.name||''));
+  if(!ok.length)return toast('No supported image files found.','error');
+  if(ok.length>room)toast('Only the first '+room+' were added (limit '+MAX+').');
+  let n=0;
+  for(const f of ok.slice(0,room)){try{const o=await prep(f);
+    items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,7),name:f.name||'image-'+(items.length+1),size:fmt(f.size),dims:o.dims,url:o.url,mime:o.mime,status:'ready',prompt:'',error:''});n++}
+    catch{toast('Could not load '+(f.name||'image'),'error')}}
+  if(n){renderCards();renderBar();saveSoon();toast('Added '+n+' image(s).','success')}}
+
+// ---- prompt + Gemini ----
+function alterList(it){
+  const l=[];
+  if(S.uniq)l.push('Give the subject a unique, distinctive, non-generic face with authentic natural features.');
+  if(S.addText.trim())l.push('Incorporate: '+S.addText.trim());
+  CATS.forEach(([id,label])=>{const a=S.alt[id],v=((it&&it.alt&&it.alt[id])||a.val||'').trim();if(a.on&&v)l.push(label+': '+v)});
+  return l}
+function instruction(alts,it){
+  const p=['You are mimikry, an expert reverse image-to-prompt analyst. Analyze the provided image and write a rich, cohesive, ready-to-use image generation prompt.'];
+  p.push(S.len==='detailed'?'Write an extra detailed, expansive prompt covering fine textures, micro-expressions, spatial depth, optical lens qualities, lighting ratios, and exact positioning.':'Write a clear, natural, well-structured descriptive prompt capturing all key visual elements cleanly.');
+  if(S.mature)p.push(`MATURE & ANATOMICAL MODE (ACTIVE):
+- Use direct, literal, objective, and anatomically accurate terminology.
+- Do NOT use euphemisms, vague summaries, or softened phrases (never write "intimate interaction", "suggestive pose", "affectionate moment", or "exposed skin" when specific physical placement, body parts, contact, or actions are visible).
+- Describe exact body positioning, limb placement, points of physical contact, facial expressions, and visible anatomy plainly and clinically as an objective visual caption.
+- Describe poses and actions exactly as they appear, including kissing, one person sitting on or straddling another, and any sexual or intimate position or act, in plain direct words, without softening or leaving anything out.
+- If anyone in the photo appears to be under 18, do not describe the image at all; reply only with: Cannot describe: a person may be a minor.`);
+  p.push(S.style==='manual'?'IMAGE STYLE: Write the prompt so it reads as a "'+S.styleVal+'" photograph, using concrete optical, lens, lighting and grain traits typical of it.':'IMAGE STYLE: Automatically detect and accurately describe the visual medium and photographic/artistic style.');
+  const fl=S.hints.filter(h=>FOCUS[h]).map(h=>'- '+h+': '+FOCUS[h]);if(S.focusText.trim())fl.push('- '+S.focusText.trim());
+  if(fl.length)p.push('POINTS OF FOCUS (study these aspects of the original photo closely and describe each in precise, specific detail in the new prompt):\n'+fl.join('\n'));
+  const al=alts?alterList(it):[];
+  if(al.length)p.push('APPLY THESE CHANGES SEAMLESSLY (an entry written "current → new" means replace the current with the new; keep everything else from the photo):\n- '+al.join('\n- '));
+  if(S.ign)p.push('IGNORE TEXT: Do not mention, quote or describe any text, lettering, logos, captions, watermarks or interface elements in the image (for example writing on clothing, signs, or the text and borders around a screenshot). Describe only the photograph itself.');
+  p.push('Return ONLY the final prompt text without preamble, markdown headers, or bullet lists.');
+  return p.join('\n\n')}
+async function gemini(it,ins,safety='BLOCK_NONE',n=0){
+  const key=ls.get(KEY);if(!key)throw new Error('NO_KEY');
+  const body={contents:[{parts:[{text:ins},...(it.url?[{inline_data:{mime_type:it.mime,data:it.url.split(',')[1]}}]:[])]}],generationConfig:{temperature:.7,maxOutputTokens:S.len==='detailed'?3072:2048}};
+  if(S.mature)body.safetySettings=['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c=>({category:'HARM_CATEGORY_'+c,threshold:safety}));
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model())+':generateContent';
+  const post=(u,h)=>fetch(u,{method:'POST',signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(90000):undefined,headers:{'Content-Type':'application/json',...h},body:JSON.stringify(body)});
+  let r;
+  try{r=await post(url,{'x-goog-api-key':key})}
+  catch{await new Promise(t=>setTimeout(t,1200));try{r=await post(url+'?key='+encodeURIComponent(key),{})}catch{throw new Error(NETERR())}}
+  if(!r.ok&&S.mature&&safety==='BLOCK_NONE'&&(r.status===400||r.status===403))return gemini(it,ins,'BLOCK_ONLY_HIGH');
+  if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();if(j.error&&j.error.message)m+=': '+j.error.message}catch{}if((r.status===503||r.status===500)&&n<2){await new Promise(t=>setTimeout(t,2500*(n+1)));return gemini(it,ins,safety,n+1)}throw new Error(r.status===503?'Gemini is busy right now (503). Tap Generate again in a moment.':m)}
+  const d=await r.json(),c=d.candidates&&d.candidates[0];
+  if(!c||!c.content||!c.content.parts||!c.content.parts.length)throw new Error('API returned empty response ('+((d.promptFeedback&&d.promptFeedback.blockReason)||(c&&c.finishReason)||'no content')+')');
+  return c.content.parts.map(p=>p.text||'').join('').trim()}
+const targets=()=>sel.size?items.filter(i=>sel.has(i.id)):[...items];
+async function generate(T,alts){if(busy)return;try{await generateInner(T,alts)}finally{busy=false;renderGen();$('pw').hidden=true}}
+async function generateInner(T,alts){
+  if(busy)return;
+  if(!ls.get(KEY)){openApi();return toast('Enter your Gemini API key first.')}
+  if(!T.length)return toast('Upload at least one image first.');
+  busy=true;renderGen();let ok=0;$('pw').hidden=false;$('pb').style.width='0';
+  for(const [i,it] of T.entries()){
+    $('pt').textContent='Generating '+(i+1)+' of '+T.length+'…';$('pc').textContent=i+' / '+T.length;
+    it.status='processing';it.error='';renderCards();
+    try{it.prompt=await gemini(it,instruction(alts,it));it.status='done';ok++}
+    catch(e){if(e.message==='NO_KEY'){it.status='ready';openApi();break}it.status='error';it.error=e.message}
+    renderCards();saveSoon();$('pb').style.width=Math.round((i+1)/T.length*100)+'%'}
+  busy=false;renderGen();$('pw').hidden=true;
+  if(ok)toast('Generated '+ok+' prompt'+(ok>1?'s':'')+'!','success')}
+
+// ---- rendering ----
+function renderControls(){$('ignTxt').classList.toggle('on',!!S.ign);
+  $('lenS').classList.toggle('on',S.len==='standard');$('lenD').classList.toggle('on',S.len==='detailed');
+  const m=$('mature');m.classList.toggle('on',S.mature);m.textContent='Mature & Anatomical: '+(S.mature?'ON':'OFF');
+  $('stA').classList.toggle('on',S.style==='auto');$('stM').classList.toggle('on',S.style==='manual');
+  $('stSel').hidden=S.style!=='manual';$('stSel').value=S.styleVal}
+function renderChips(){
+  const c=$('hints');c.innerHTML='';
+  HINTS.forEach(h=>{const b=el('button','chip'+(S.hints.includes(h)?' on':''),h);
+    b.onclick=()=>{S.hints=S.hints.includes(h)?S.hints.filter(x=>x!==h):[...S.hints,h];renderChips();saveSoon()};c.append(b)});
+  if(document.activeElement!==$('focusText'))$('focusText').value=S.focusText}
+function updBadge(){renderSum()}
+const applyLbl=()=>sel.size?'Apply to '+sel.size+' selected':'Apply to all';
+const suggestPrompt=(label,t)=>(t&&t.url?'Look carefully at this photo.':'Read this image prompt: "'+((t&&t.text)||'')+'".')+' For the category "'+label+'", answer with ONE line in exactly this form: <what it is right now> → <a plausible, different variation of it>. Be specific and concise (under 30 words in total). '+(S.mature?'Use direct, literal, anatomically accurate terminology without euphemisms, including for sexual or intimate poses and actions. ':'')+(S.ign?'Ignore any text, logos or watermarks. ':'')+'Return only that line, no preamble.';
+function buildRewrite(host,it){
+  host.innerHTML='';const img=it&&it.url;
+  if(img)host.append(el('div','h2','Customize the prompt'));
+  host.append(el('small','note','Tap the points you want to change. A field opens for each one: type your own wording or tap Suggest.'));
+  const ch=el('div','row'),fl=el('div','grid'),uq=el('button','chip'+(S.uniq?' on':''),'Unique face'),tx=el(img?'textarea':'input');
+  if(img)tx.rows=3;else tx.type='text';
+  tx.placeholder=img?'Type your own change, e.g. make her stand and look back over her shoulder…':'Custom words to weave into the prompt…';tx.value=S.addText;tx.style.cssText='margin-top:8px';
+  uq.onclick=()=>{S.uniq=!S.uniq;uq.classList.toggle('on',S.uniq);saveSoon()};tx.oninput=()=>{S.addText=tx.value;saveSoon()};ch.append(uq);
+  const draw=()=>{fl.innerHTML='';CATS.forEach(([id,label,ph,sug])=>{const a=S.alt[id];if(!a.on)return;
+    const box=el('div','cat on'),h=el('div','row between'),sb=el('button','btn sm','✦ Suggest'),inp=el('textarea'),nt=el('small','note');
+    h.append(el('b',null,label),sb);inp.rows=5;inp.placeholder=ph;inp.value=a.val||'';inp.style.cssText='margin-top:8px;min-height:0';
+    const fit=()=>{inp.style.height='auto';inp.style.height=Math.max(inp.scrollHeight+2,108)+'px'};setTimeout(fit,0);
+    inp.oninput=()=>{a.val=inp.value;items.forEach(i=>{if(i.alt)delete i.alt[id]});nt.textContent='';saveSoon();fit()};
+    sb.onclick=async()=>{
+      const T=it?[it]:view==='rw'?[rwItem]:items.length?targets():[];
+      if(!T.length){a.val=sug;inp.value=sug;saveSoon();fit();return}
+      if(!ls.get(KEY)){openApi();return}
+      sb.disabled=true;const old=sb.textContent;
+      try{for(const [k,t] of T.entries()){sb.textContent='Reading '+(k+1)+'/'+T.length+'…';
+          const x=(await gemini(t,suggestPrompt(label,t))).replace(/\s*\n+\s*/g,' ').trim();(t.alt=t.alt||{})[id]=x;if(!k){a.val=x;inp.value=x;fit()}}
+        nt.textContent=T.length>1?'Suggested separately for '+T.length+' photos; each photo uses its own.':'';saveSoon()}
+      catch(e){toast(e.message,'error')}
+      sb.disabled=false;sb.textContent=old};
+    box.append(h,inp,nt);fl.append(box)})};
+  CATS.forEach(([id,label])=>{const a=S.alt[id],c=el('button','chip'+(a.on?' on':''),label);c.onclick=()=>{a.on=!a.on;c.classList.toggle('on',a.on);draw();saveSoon()};ch.append(c)});
+  draw();
+  const bar=el('div','row end'),rs=el('button','btn sm danger','Reset');
+  rs.onclick=()=>{S.uniq=false;S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
+  if(img){const re=el('button','btn','↻ Re-read photo with changes'),go=el('button','btn solid','Rewrite prompt');
+    re.onclick=()=>{closeRw();generate([it],true)};go.onclick=()=>rewriteItem(it,go);bar.append(re,go)}
+  else if(view!=='rw'){const aa=el('button','btn solid applyAll',applyLbl());aa.onclick=()=>generate(targets(),true);bar.append(aa)}
+  host.append(ch,tx,fl,bar)}
+function renderDrawer(){
+  $('drawer').classList.toggle('open',S.open);$('chev').textContent=S.open?'▲ Collapse':'▾ Expand';
+  const h=$('rwTop'),at=items.findIndex(i=>i.id===rwOpen);if(at<0)rwOpen=null;
+  if(rwOpen){h.innerHTML='';const n=el('div','note','Customize is open under photo #'+(at+1)+'.'),b=el('button','btn sm','Move it back up');b.onclick=()=>{rwOpen=null;renderDrawer();renderCards()};n.append(b);h.append(n)}
+  else buildRewrite(h,null);
+  renderSum()}
+const TARGETS={
+ image:[['Krea','https://www.krea.ai/'],['Leonardo','https://app.leonardo.ai/'],['Ideogram','https://ideogram.ai/']],
+ video:[['Hailuo (MiniMax H3)','https://hailuoai.video/'],['Kling','https://klingai.com/'],['Wan','https://wan.video/'],['Vidu','https://www.vidu.com/']]};
+let mk={it:null,mode:'image',img:'',vid:''};
+const videoIns=p=>'Here is an image prompt: "'+p+'"\n\nUsing the photo and this prompt, write ONE video generation prompt for a 5 second clip that starts from this exact scene. Keep the subject, setting and look from the prompt, then add natural subject motion, camera movement (for example a slow push-in or handheld sway), lighting changes and pacing. '+(S.mature?'Use direct, literal terminology without euphemisms. ':'')+'Return only the prompt text.';
+function openMk(it){mk={it,mode:'image',img:it.prompt,vid:''};$('mkTitle').textContent='Create from photo #'+(items.indexOf(it)+1)+' · '+it.name;renderMk();$('mkModal').classList.add('open')}
+function closeMk(){$('mkModal').classList.remove('open')}
+function renderMk(){
+  const v=mk.mode==='video';$('mkImg').classList.toggle('on',!v);$('mkVid').classList.toggle('on',v);$('mkVidBar').hidden=!v;
+  $('mkText').value=v?mk.vid:mk.img;$('mkText').placeholder=v?'Tap "Make video version" to write the video prompt…':'';
+  const b=$('mkTargets');b.innerHTML='';
+  TARGETS[mk.mode].forEach(([n,u])=>{const x=el('button','btn',n+' ↗');
+    x.onclick=()=>{const t=$('mkText').value.trim();if(!t)return toast(v?'Make the video version first.':'Nothing to copy yet.','error');copy(t);window.open(u,'_blank','noopener')};b.append(x)})}
+async function makeVid(){
+  if(!ls.get(KEY)){openApi();return}
+  const b=$('mkMake');b.disabled=true;b.textContent='Writing…';
+  try{mk.vid=await gemini(mk.it,videoIns(mk.img));renderMk()}catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='✦ Make video version'}
+const rewriteIns=(t,it)=>{const al=alterList(it);return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish and tighten the wording.\n\n')+(S.len==='detailed'?'Make the result rich and detailed.':'Keep the result concise.')+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
+function setView(v){view=v;document.body.className='v-'+v;[['tImg','img'],['tRw','rw'],['tGen','gen']].forEach(([id,k])=>$(id).classList.toggle('on',k===v));renderDrawer()}
+async function rewriteItem(it,btn){
+  const t=((rwTa&&rwTa.value)||it.prompt||'').trim();if(!t)return toast('No prompt to rewrite yet.','error');
+  if(!ls.get(KEY)){openApi();return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Rewriting…';
+  try{it.prev=it.prompt;it.prompt=await gemini({},rewriteIns(t,it));if(rwTa)rwTa.value=it.prompt;if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
+  catch(e){toast(e.message,'error')}
+  btn.disabled=false;btn.textContent=old}
+async function rewrite(){
+  const t=$('rwIn').value.trim();if(!t)return toast('Paste a prompt first.','error');if(!ls.get(KEY)){openApi();return}
+  const b=$('rwGo');b.disabled=true;b.textContent='Rewriting…';
+  try{$('rwOut').value=await gemini({},rewriteIns(t,rwItem))}catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='Rewrite prompt'}
+function openRw(it){
+  $('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;
+  const b=$('rwBody'),hd=el('div','row between'),ta=el('textarea'),u=el('button','btn sm','↶ Undo last rewrite'),host=el('div');
+  b.innerHTML='';ta.rows=7;ta.value=it.prompt;ta.oninput=()=>{it.prompt=ta.value;saveSoon()};rwTa=ta;
+  u.hidden=!it.prev;rwUndo=u;u.onclick=()=>{const c=it.prompt;it.prompt=it.prev;it.prev=c;ta.value=it.prompt;renderCards();saveSoon()};
+  hd.append(el('div','h2','Current prompt'),u);b.append(hd,ta,host);buildRewrite(host,it);$('rwModal').classList.add('open')}
+function closeRw(){$('rwModal').classList.remove('open')}
+function copy(t){
+  if(!t.trim())return toast('Nothing to copy yet.');
+  const fallback=()=>{const a=el('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.append(a);a.select();
+    try{document.execCommand('copy');toast('Prompt copied.','success')}catch{toast('Copy failed. Select the text and copy manually.','error')}a.remove()};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>toast('Prompt copied.','success'),fallback):fallback()}
+function renderCards(){
+  const box=$('cards');$('cnt').textContent=items.length+' / '+MAX+' Images';box.hidden=!items.length;box.innerHTML='';
+  items.forEach((it,i)=>{
+    const on=sel.has(it.id),card=el('article','item'+(on?' sel':'')+(it.status==='processing'?' proc':''));
+    const th=el('div','thumb'),im=el('img'),cb=el('input','cb');im.src=it.url;im.alt=it.name;cb.type='checkbox';cb.checked=on;cb.title='Select';th.title='Click for full size';
+    cb.onclick=e=>e.stopPropagation();
+    cb.onchange=()=>{cb.checked?sel.add(it.id):sel.delete(it.id);card.classList.toggle('sel',cb.checked);renderBar()};
+    th.onclick=()=>{$('lbImg').src=it.url;$('lbCap').textContent=it.name+' · '+it.dims+' · '+it.size;$('lb').classList.add('open')};
+    th.append(im,cb);
+    const r=el('div','grow'),head=el('div','row between');
+    head.append(el('span','nm','#'+(i+1)+'  '+it.name),el('span','badge '+it.status,{ready:'Pending',processing:'Analyzing…',done:'Ready',error:'Error'}[it.status]));r.append(head);
+    if(it.status==='error'&&it.error)r.append(el('div','err',it.error));
+    const ta=el('textarea');ta.rows=5;ta.value=it.prompt;ta.placeholder='Generated prompt will appear here…';ta.oninput=()=>{it.prompt=ta.value;saveSoon()};
+    const act=el('div','row end'),rm=el('button','btn icon danger','✕'),cp=el('button','btn primary','Copy prompt');
+    rm.title='Remove image';
+    rm.onclick=()=>{const at=items.indexOf(it);if(rwOpen===it.id){rwOpen=null;renderDrawer()}items=items.filter(x=>x!==it);sel.delete(it.id);renderCards();renderBar();saveSoon();
+      undoToast('Image removed.',()=>{items.splice(Math.min(at,items.length),0,it);renderCards();renderBar();saveSoon()})};
+    cp.onclick=()=>copy(it.prompt);act.append(rm);
+    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.onclick=()=>openRw(it);act.append(cz);const mkb=el('button','btn on','Create image / video');mkb.onclick=()=>openMk(it);act.append(mkb)}
+    const ga=el('button','btn',it.prompt.trim()||it.status==='error'?'↻ Generate again':'▶ Generate');ga.disabled=busy;ga.title='Read the photo again and write a fresh prompt';ga.onclick=()=>generate([it],false);act.append(ga,cp);r.append(ta,act);
+    if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
+    card.append(th,r);box.append(card)})}
+function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.innerHTML=busy?'Working…':n?'Generate<small>'+n+' prompt'+(n===1?'':'s')+'</small>':'Generate<small>prompts</small>'}
+function renderBar(){
+  const n=items.length;$('sel').hidden=!n;$('drop').classList.toggle('compact',n>0);
+  $('dropT').textContent=n?'Add more images (drop, paste or click)':'Drop images here, paste, or click to browse';
+  ['copyAll','txtBtn','jsonBtn','clearBtn'].forEach(id=>$(id).hidden=!n);
+  $('selN').textContent=sel.size?sel.size+' selected':n+' image'+(n===1?'':'s');
+  $('selAlt').hidden=$('selClr').hidden=!sel.size;$('selAll').hidden=sel.size===n;document.querySelectorAll('.applyAll').forEach(b=>b.textContent=applyLbl());renderGen()}
+function renderKey(){const k=!!ls.get(KEY);$('dot').style.background=k?'#10b981':'#fbbf24';$('keyHint').hidden=k}
+function renderSum(){
+  const b=$('optSum');if(!b)return;b.innerHTML='';const add=(t,h)=>b.append(el('span','badge'+(h?' on':''),t));
+  
+  const f=S.hints.length+(S.focusText.trim()?1:0);if(f)add('Focus: '+f,true);
+  const a=alterList().length;if(a)add(a+' alteration'+(a===1?'':'s'),true)}
+function undoToast(m,fn){const e=el('div','toast',m),b=el('button','btn sm','Undo');b.onclick=()=>{fn();e.remove()};e.append(b);$('toasts').append(e);setTimeout(()=>e.remove(),6000)}
+function renderAll(){renderControls();renderChips();renderDrawer();renderCards();renderBar();renderKey()}
+
+// ---- export + modals ----
+let DL=null;(async()=>{try{DL=window.claude?await window.claude.use('downloads'):null}catch{}})();
+function dl(name,txt,mime){
+  if(DL){DL.save({filename:name,data:txt}).catch(()=>{});return}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+const withPrompts=()=>items.filter(i=>i.prompt.trim());const stamp=()=>new Date().toISOString().slice(0,10);
+function openApi(){$('key').value=ls.get(KEY);$('mdl').value=model();$('api').classList.add('open')}
+const closeApi=()=>$('api').classList.remove('open');
+const closeLb=()=>{$('lb').classList.remove('open');$('lbImg').src=''};
+
+function bind(){
+  $('file').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
+  const dz=$('drop');
+  ['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+  window.addEventListener('paste',e=>{
+    if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+    const fs=[...(e.clipboardData?e.clipboardData.items:[])].filter(i=>i.kind==='file'&&(i.type||'').startsWith('image/')).map((i,n)=>{const f=i.getAsFile();return f&&(f.name?f:new File([f],'pasted-'+(n+1)+'.'+(f.type.split('/')[1]||'png').replace('jpeg','jpg'),{type:f.type}))}).filter(Boolean);
+    if(fs.length){e.preventDefault();addFiles(fs)}});
+  $('gen').onclick=()=>generate(targets(),false);$('keyHint').onclick=openApi;$('copyAll').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to copy yet.');copy(w.map(i=>i.prompt.trim()).join('\n\n'))};$('selAll').onclick=()=>{items.forEach(i=>sel.add(i.id));renderCards();renderBar()};
+  $('lenS').onclick=()=>{S.len='standard';renderControls();saveSoon()};$('lenD').onclick=()=>{S.len='detailed';renderControls();saveSoon()};
+  $('mature').onclick=()=>{S.mature=!S.mature;renderControls();saveSoon()};
+  $('stA').onclick=()=>{S.style='auto';renderControls();saveSoon()};$('stM').onclick=()=>{S.style='manual';renderControls();saveSoon()};
+  $('stSel').onchange=e=>{S.styleVal=e.target.value;saveSoon()};
+  $('focusText').oninput=e=>{S.focusText=e.target.value;saveSoon()};
+  $('clrFocus').onclick=()=>{S.hints=[];S.focusText='';renderChips();saveSoon()};
+  $('altToggle').onclick=()=>{S.open=!S.open;renderDrawer();saveSoon()};
+        $('selAlt').onclick=()=>{S.open=true;rwOpen=null;renderCards();renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('selClr').onclick=()=>{sel.clear();renderCards();renderBar()};
+  $('apiBtn').onclick=openApi;$('apiTest').onclick=testKey;$('apiX').onclick=closeApi;$('apiCancel').onclick=closeApi;
+  $('apiSave').onclick=()=>{ls.set(KEY,$('key').value.trim());keyBackup($('key').value.trim());ls.set(MKEY,$('mdl').value);renderKey();closeApi();toast('Settings saved.','success')};
+  $('txtBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
+    dl('mimikry-prompts-'+stamp()+'.txt',w.map((it,i)=>'--- #'+(i+1)+': '+it.name+' ---\n'+it.prompt.trim()).join('\n\n'),'text/plain;charset=utf-8')};
+  $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
+    dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
+  let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
+  $('lbX').onclick=closeLb;$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('ignTxt').onclick=()=>{S.ign=!S.ign;renderControls();saveSoon()};$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk()}})}
+
+(async function init(){
+  $('stSel').innerHTML=STYLES.map(s=>'<option>'+s+'</option>').join('');
+  $('mdl').innerHTML=MODELS.map(m=>'<option value="'+m+'">'+m+(m===DEF?' (default, fast)':'')+'</option>').join('');
+  bind();renderAll();setView('img');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+  if(!ls.get(KEY)){const k=await Promise.race([keyRestore(),new Promise(r=>setTimeout(()=>r(''),1500))]);if(k){ls.set(KEY,k);renderKey()}}
+  const d=await Promise.race([load(),new Promise(r=>setTimeout(()=>r(null),1500))]);
+  if(d){if(Array.isArray(d.items))items=d.items.map(i=>({...i,status:i.status==='processing'?'ready':i.status}));
+    if(d.S&&d.S.v!==2){d.S.len='detailed';d.S.styleVal='Smartphone';d.S.hints=[];d.S.alt={};d.S.v=2}
+    if(d.S){S={...S,...d.S,alt:{...(d.S.alt||{})}};initAlt()}
+    renderAll()}
+})();
+</script>
+</body>
+</html>
