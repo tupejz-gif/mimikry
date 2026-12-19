@@ -87,6 +87,7 @@ body{padding-bottom:9rem}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}header{top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(11,13,16,.93);z-index:31}
+.rwdlg{max-width:760px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -140,6 +141,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div><label for="mdl">Model</label><br><select id="mdl"></select>
     <p>If a model is unavailable, mimikry falls back to gemini-3.5-flash-lite.</p></div>
   <div class="row end"><button class="btn" id="apiTest">Test connection</button><button class="btn" id="apiCancel">Cancel</button><button class="btn solid on" id="apiSave">Save settings</button></div>
+</div></div>
+
+<div class="modal" id="rwModal"><div class="dlg rwdlg">
+  <div class="row between"><b id="rwTitle" style="font-size:15px"></b><button class="btn sm" id="rwX">✕</button></div>
+  <div id="rwBody" style="display:flex;flex-direction:column;gap:10px"></div>
 </div></div>
 
 <div class="modal" id="lb"><button class="btn" id="lbX" style="position:fixed;top:16px;right:16px">✕</button><img id="lbImg" alt="Preview"><span id="lbCap"></span></div>
@@ -317,9 +323,9 @@ function buildRewrite(host,it){
       sb.disabled=false;sb.textContent='✦ Suggest'};
     lb.append(cb,el('span',null,label));h.append(lb,sb);box.append(h,inp);g.append(box)});
   const bar=el('div','row end'),rs=el('button','btn sm danger','Reset'),aa=el('button','btn sm solid applyAll',applyLbl());
-  rs.onclick=()=>{S.uniq=false;S.addText='';S.alt={};initAlt();saveSoon();renderDrawer();renderCards();toast('Customizations reset.')};
-  aa.onclick=()=>generate(targets(),true);bar.append(rs);
-  if(it){const one=el('button','btn sm solid','Apply to this photo');one.onclick=()=>generate([it],true);bar.append(one)}
+  rs.onclick=()=>{S.uniq=false;S.addText='';S.alt={};initAlt();saveSoon();renderDrawer();renderCards();if(it)buildRewrite(host,it);toast('Customizations reset.')};
+  aa.onclick=()=>{closeRw();generate(targets(),true)};bar.append(rs);
+  if(it){const one=el('button','btn sm solid','Apply to this photo');one.onclick=()=>{closeRw();generate([it],true)};bar.append(one)}
   bar.append(aa);host.append(r1,g,bar)}
 function renderDrawer(){
   $('drawer').classList.toggle('open',S.open);$('chev').style.transform=S.open?'rotate(180deg)':'';
@@ -327,6 +333,8 @@ function renderDrawer(){
   if(rwOpen){h.innerHTML='';const n=el('div','note','Customize is open under photo #'+(at+1)+'.'),b=el('button','btn sm','Move it back up');b.onclick=()=>{rwOpen=null;renderDrawer();renderCards()};n.append(b);h.append(n)}
   else buildRewrite(h,null);
   renderSum()}
+function openRw(it){$('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;buildRewrite($('rwBody'),it);$('rwModal').classList.add('open')}
+function closeRw(){$('rwModal').classList.remove('open')}
 function copy(t){
   if(!t.trim())return toast('Nothing to copy yet.');
   const fallback=()=>{const a=el('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.append(a);a.select();
@@ -350,7 +358,7 @@ function renderCards(){
     rm.onclick=()=>{const at=items.indexOf(it);if(rwOpen===it.id){rwOpen=null;renderDrawer()}items=items.filter(x=>x!==it);sel.delete(it.id);renderCards();renderBar();saveSoon();
       undoToast('Image removed.',()=>{items.splice(Math.min(at,items.length),0,it);renderCards();renderBar();saveSoon()})};
     cp.onclick=()=>copy(it.prompt);act.append(rm);
-    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.disabled=busy;cz.onclick=()=>{rwOpen=rwOpen===it.id?null:it.id;renderDrawer();renderCards()};act.append(cz)}
+    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.disabled=busy;cz.onclick=()=>openRw(it);act.append(cz)}
     act.append(cp);r.append(ta,act);
     if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
     card.append(th,r);box.append(card)})}
@@ -407,8 +415,8 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi()}})}
+  $('lbX').onclick=closeLb;$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw()}})}
 
 (async function init(){
   $('stSel').innerHTML=STYLES.map(s=>'<option>'+s+'</option>').join('');
