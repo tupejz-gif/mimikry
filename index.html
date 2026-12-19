@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>mimikry – batch reverse prompts</title>
+<title>mimikry 2.0 – prompts to image and video</title>
 <meta name="claude:search" content="mimikry turns uploaded photos into reusable image-generation prompts using the Gemini API. Add up to 20 images, pick a style and points of focus, customize and rewrite each prompt, then copy or export them. Dark interface with emerald accents. Also known as an image-to-prompt or reverse image prompt generator.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2313161c' stroke='%23232833' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='38' font-weight='900'%3Em%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -103,7 +103,7 @@ body{padding-bottom:10rem}
 </head>
 <body>
 <header><div class="wrap hd">
-  <div class="row" style="gap:12px"><span class="logo">mimikry</span><span class="badge" id="cnt">0 / 20 Images</span></div>
+  <div class="row" style="gap:12px"><span class="logo">mimikry <span style="font-size:.5em;color:#34d399;letter-spacing:0">2.0</span></span><span class="badge" id="cnt">0 / 20 Images</span></div>
   <div class="row">
     <button class="btn on" id="copyAll" hidden>Copy all prompts</button><button class="btn" id="txtBtn" hidden>TXT</button><button class="btn" id="jsonBtn" hidden>JSON</button><button class="btn danger" id="clearBtn" hidden>Clear all</button>
     <button class="btn" id="apiBtn"><span id="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:6px"></span>API &amp; Model</button>
@@ -157,6 +157,16 @@ body{padding-bottom:10rem}
 <div class="modal" id="rwModal"><div class="dlg rwdlg">
   <div class="row between"><b id="rwTitle" style="font-size:15px"></b><button class="btn sm" id="rwX">✕</button></div>
   <div id="rwBody" style="display:flex;flex-direction:column;gap:10px"></div>
+</div></div>
+
+<div class="modal" id="mkModal"><div class="dlg rwdlg">
+  <div class="row between"><b id="mkTitle" style="font-size:15px"></b><button class="btn sm" id="mkX">✕</button></div>
+  <div class="seg" style="align-self:flex-start"><button id="mkImg" class="on">Image</button><button id="mkVid">Video</button></div>
+  <div class="row" id="mkVidBar" hidden><button class="btn on" id="mkMake">✦ Make video version</button><small style="color:var(--mut)">Adds camera and subject motion</small></div>
+  <textarea id="mkText" rows="7"></textarea>
+  <div class="h2">Copy prompt and open</div>
+  <div class="row" id="mkTargets"></div>
+  <small style="color:var(--mut)">Each site uses its own free credits and content rules. Paste the prompt there.</small>
 </div></div>
 
 <div class="modal" id="lb"><button class="btn" id="lbX" style="position:fixed;top:16px;right:16px">✕</button><img id="lbImg" alt="Preview"><span id="lbCap"></span></div>
@@ -344,6 +354,24 @@ function renderDrawer(){
   if(rwOpen){h.innerHTML='';const n=el('div','note','Customize is open under photo #'+(at+1)+'.'),b=el('button','btn sm','Move it back up');b.onclick=()=>{rwOpen=null;renderDrawer();renderCards()};n.append(b);h.append(n)}
   else buildRewrite(h,null);
   renderSum()}
+const TARGETS={
+ image:[['Krea','https://www.krea.ai/'],['Leonardo','https://app.leonardo.ai/'],['Ideogram','https://ideogram.ai/']],
+ video:[['Hailuo (MiniMax H3)','https://hailuoai.video/'],['Kling','https://klingai.com/'],['Wan','https://wan.video/'],['Vidu','https://www.vidu.com/']]};
+let mk={it:null,mode:'image',img:'',vid:''};
+const videoIns=p=>'Here is an image prompt: "'+p+'"\n\nUsing the photo and this prompt, write ONE video generation prompt for a 5 second clip that starts from this exact scene. Keep the subject, setting and look from the prompt, then add natural subject motion, camera movement (for example a slow push-in or handheld sway), lighting changes and pacing. '+(S.mature?'Use direct, literal terminology without euphemisms. ':'')+'Return only the prompt text.';
+function openMk(it){mk={it,mode:'image',img:it.prompt,vid:''};$('mkTitle').textContent='Create from photo #'+(items.indexOf(it)+1)+' · '+it.name;renderMk();$('mkModal').classList.add('open')}
+function closeMk(){$('mkModal').classList.remove('open')}
+function renderMk(){
+  const v=mk.mode==='video';$('mkImg').classList.toggle('on',!v);$('mkVid').classList.toggle('on',v);$('mkVidBar').hidden=!v;
+  $('mkText').value=v?mk.vid:mk.img;$('mkText').placeholder=v?'Tap "Make video version" to write the video prompt…':'';
+  const b=$('mkTargets');b.innerHTML='';
+  TARGETS[mk.mode].forEach(([n,u])=>{const x=el('button','btn',n+' ↗');
+    x.onclick=()=>{const t=$('mkText').value.trim();if(!t)return toast(v?'Make the video version first.':'Nothing to copy yet.','error');copy(t);window.open(u,'_blank','noopener')};b.append(x)})}
+async function makeVid(){
+  if(!ls.get(KEY)){openApi();return}
+  const b=$('mkMake');b.disabled=true;b.textContent='Writing…';
+  try{mk.vid=await gemini(mk.it,videoIns(mk.img));renderMk()}catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='✦ Make video version'}
 function openRw(it){$('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;buildRewrite($('rwBody'),it);$('rwModal').classList.add('open')}
 function closeRw(){$('rwModal').classList.remove('open')}
 function copy(t){
@@ -369,7 +397,7 @@ function renderCards(){
     rm.onclick=()=>{const at=items.indexOf(it);if(rwOpen===it.id){rwOpen=null;renderDrawer()}items=items.filter(x=>x!==it);sel.delete(it.id);renderCards();renderBar();saveSoon();
       undoToast('Image removed.',()=>{items.splice(Math.min(at,items.length),0,it);renderCards();renderBar();saveSoon()})};
     cp.onclick=()=>copy(it.prompt);act.append(rm);
-    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.disabled=busy;cz.onclick=()=>openRw(it);act.append(cz)}
+    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.disabled=busy;cz.onclick=()=>openRw(it);act.append(cz);const mkb=el('button','btn on','Create image / video');mkb.onclick=()=>openMk(it);act.append(mkb)}
     act.append(cp);r.append(ta,act);
     if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
     card.append(th,r);box.append(card)})}
@@ -426,8 +454,8 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw()}})}
+  $('lbX').onclick=closeLb;$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk()}})}
 
 (async function init(){
   $('stSel').innerHTML=STYLES.map(s=>'<option>'+s+'</option>').join('');
