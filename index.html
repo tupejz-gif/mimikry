@@ -88,6 +88,17 @@ body{padding-bottom:9rem}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}header{top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(11,13,16,.93);z-index:31}
 .rwdlg{max-width:760px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+body{padding-bottom:10rem}
+#toasts{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto;right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:min(92vw,440px)}
+.toast{border-radius:22px;padding:10px 18px;text-align:center;animation:tin .22s ease;transition:opacity .25s,transform .25s}
+.toast.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+.btn{font-weight:700}.btn.on{font-weight:800}
+.btn.solid,.btn.primary{background:linear-gradient(135deg,#10b981,#0d9488);border-color:transparent;color:#fff;font-weight:900;letter-spacing:-.02em;box-shadow:0 6px 18px -6px rgba(16,185,129,.55)}
+.btn.solid:hover:not(:disabled),.btn.primary:hover:not(:disabled){border-color:transparent;filter:brightness(1.1)}
+#gen{width:112px;height:112px;padding:0;border-radius:50%;font-size:17px;font-weight:900;letter-spacing:-.035em;line-height:1.15;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#gen small{display:block;font-size:12px;font-weight:800;letter-spacing:0;opacity:.92}
+@media(max-width:700px){#gen{width:98px;height:98px;font-size:15px}#sel{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)}}
 </style>
 </head>
 <body>
@@ -212,7 +223,7 @@ async function wipe(){try{const d=await db();d.transaction('session','readwrite'
 
 async function keyBackup(v){try{const d=await db();const st=d.transaction('session','readwrite').objectStore('session');v?st.put(v,'apikey'):st.delete('apikey')}catch{}}
 async function keyRestore(){try{const d=await db();return await new Promise(ok=>{const r=d.transaction('session').objectStore('session').get('apikey');r.onsuccess=()=>ok(r.result||'');r.onerror=()=>ok('')})}catch{return''}}
-function toast(m,t){const e=el('div','toast '+(t||''),m);$('toasts').append(e);setTimeout(()=>e.remove(),3200)}
+function toast(m,t){const e=el('div','toast '+(t||''),m);$('toasts').append(e);setTimeout(()=>e.classList.add('out'),2900);setTimeout(()=>e.remove(),3200)}
 
 // ---- images ----
 const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no();r.readAsDataURL(f)});
@@ -310,22 +321,22 @@ function buildRewrite(host,it){
   uq.onclick=()=>{S.uniq=!S.uniq;uq.classList.toggle('on',S.uniq);saveSoon()};tx.oninput=()=>{S.addText=tx.value;saveSoon()};r1.append(uq,tx);
   const g=el('div','grid');
   CATS.forEach(([id,label,ph,sug])=>{
-    const a=S.alt[id],box=el('div','cat'+(a.on?' on':'')),h=el('div','row between'),lb=el('label','chk'),cb=el('input'),inp=el('input'),sb=el('button','btn sm',it?'✦ Suggest':'+ Suggest');
-    cb.type='checkbox';cb.checked=a.on;inp.type='text';inp.placeholder=ph;inp.value=a.val||'';inp.style.marginTop='8px';
+    const a=S.alt[id],box=el('div','cat'+(a.on?' on':'')),h=el('div','row between'),lb=el('label','chk'),cb=el('input'),inp=el('textarea'),sb=el('button','btn sm',it?'✦ Suggest':'+ Suggest');
+    cb.type='checkbox';cb.checked=a.on;inp.rows=5;inp.placeholder=ph;inp.value=a.val||'';inp.style.cssText='margin-top:8px;min-height:0';const fit=()=>{inp.style.height='auto';inp.style.height=Math.max(inp.scrollHeight+2,108)+'px'};setTimeout(fit,0);
     const sync=()=>{box.classList.toggle('on',a.on);cb.checked=a.on;saveSoon()};
     cb.onchange=()=>{a.on=cb.checked;sync()};
-    inp.oninput=()=>{a.val=inp.value;if(inp.value.trim())a.on=true;sync()};
+    inp.oninput=()=>{a.val=inp.value;if(inp.value.trim())a.on=true;sync();fit()};
     sb.onclick=async()=>{
       if(!it){a.val=sug;a.on=true;inp.value=sug;return sync()}
       if(!ls.get(KEY)){openApi();return}
       sb.disabled=true;sb.textContent='Reading photo…';
-      try{a.val=(await gemini(it,suggestPrompt(label))).replace(/\s*\n+\s*/g,' ').trim();a.on=true;inp.value=a.val;sync()}catch(e){toast(e.message,'error')}
+      try{a.val=(await gemini(it,suggestPrompt(label))).replace(/\s*\n+\s*/g,' ').trim();a.on=true;inp.value=a.val;sync();fit()}catch(e){toast(e.message,'error')}
       sb.disabled=false;sb.textContent='✦ Suggest'};
     lb.append(cb,el('span',null,label));h.append(lb,sb);box.append(h,inp);g.append(box)});
-  const bar=el('div','row end'),rs=el('button','btn sm danger','Reset'),aa=el('button','btn sm solid applyAll',applyLbl());
+  const bar=el('div','row end'),rs=el('button','btn sm danger','Reset'),aa=el('button','btn solid applyAll',applyLbl());
   rs.onclick=()=>{S.uniq=false;S.addText='';S.alt={};initAlt();saveSoon();renderDrawer();renderCards();if(it)buildRewrite(host,it);toast('Customizations reset.')};
   aa.onclick=()=>{closeRw();generate(targets(),true)};bar.append(rs);
-  if(it){const one=el('button','btn sm solid','Apply to this photo');one.onclick=()=>{closeRw();generate([it],true)};bar.append(one)}
+  if(it){const one=el('button','btn solid','Apply to this photo');one.onclick=()=>{closeRw();generate([it],true)};bar.append(one)}
   bar.append(aa);host.append(r1,g,bar)}
 function renderDrawer(){
   $('drawer').classList.toggle('open',S.open);$('chev').style.transform=S.open?'rotate(180deg)':'';
@@ -362,7 +373,7 @@ function renderCards(){
     act.append(cp);r.append(ta,act);
     if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
     card.append(th,r);box.append(card)})}
-function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.textContent=busy?'Working…':n?'Generate '+n+' prompt'+(n===1?'':'s'):'Generate prompts'}
+function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.innerHTML=busy?'Working…':n?'Generate<small>'+n+' prompt'+(n===1?'':'s')+'</small>':'Generate<small>prompts</small>'}
 function renderBar(){
   const n=items.length;$('sel').hidden=!n;$('drop').classList.toggle('compact',n>0);
   $('dropT').textContent=n?'Add more images (drop, paste or click)':'Drop images here, paste, or click to browse';
