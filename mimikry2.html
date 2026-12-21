@@ -5,57 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>mimikry 2.0 – prompts to image and video</title>
 <meta name="claude:search" content="mimikry turns uploaded photos into reusable image-generation prompts using the Gemini API. Add up to 20 images, pick a style and points of focus, customize and rewrite each prompt, then copy or export them. Dark interface with emerald accents. Also known as an image-to-prompt or reverse image prompt generator.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2313161c' stroke='%23232833' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='38' font-weight='900'%3Em%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111C30' stroke='%231E2F4D' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='38' font-weight='900'%3Em%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#0b0d10;--card:#13161c;--line:#232833;--acc:#10b981;--mut:#9ca3af;color-scheme:dark}
+:root{--bg:#0A0E17;--card:#111C30;--line:#1E2F4D;--acc:#3B82F6;--mut:#94A3B8;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:#f3f4f6;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:7rem}
+body{margin:0;background:var(--bg);color:#F8FAFC;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:7rem}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:30;background:rgba(11,13,16,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:30;background:rgba(10,14,23,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 128px 14px 16px}
 .logo{font-size:30px;font-weight:900;letter-spacing:-.055em;color:#fff;line-height:1}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.between{justify-content:space-between}.end{justify-content:flex-end}.grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
-.btn,.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:#e5e7eb}
-.chip{background:#050608;padding:6px 12px;color:#d1d5db}.btn.sm{padding:3px 9px;font-size:11px}
-.btn:hover:not(:disabled){border-color:var(--acc)}.chip:hover{border-color:#3a4252}.btn.danger:hover{border-color:#ef4444;color:#fca5a5}
-.btn.on,.chip.on{background:rgba(16,185,129,.18);border-color:var(--acc);color:#6ee7b7}
+.btn,.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:#E2E8F0}
+.chip{background:#070B14;padding:6px 12px;color:#CBD5E1}.btn.sm{padding:3px 9px;font-size:11px}
+.btn:hover:not(:disabled){border-color:var(--acc)}.chip:hover{border-color:#33466A}.btn.danger:hover{border-color:#ef4444;color:#fca5a5}
+.btn.on,.chip.on{background:rgba(59,130,246,.18);border-color:var(--acc);color:#93C5FD}
 .btn.copy{background:#2563eb;border-color:#3b82f6;color:#fff;font-weight:700}.btn:disabled{opacity:.5;cursor:not-allowed}
 .seg{display:inline-flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--acc);color:#000}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--acc);color:#fff}
 input[type=text],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;width:100%}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)}select{width:auto}textarea{line-height:1.6;resize:vertical;min-height:104px}
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
-.drop{display:flex;align-items:center;gap:12px;padding:10px 16px;border:2px dashed rgba(16,185,129,.5);border-radius:16px;background:var(--bg);cursor:pointer}
-.drop:hover,.drop.over{border-color:var(--acc);background:rgba(16,185,129,.06)}.drop b{display:block;font-size:13px}.drop small{color:var(--mut);font-size:11px}
+.drop{display:flex;align-items:center;gap:12px;padding:10px 16px;border:2px dashed rgba(59,130,246,.5);border-radius:16px;background:var(--bg);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(59,130,246,.06)}.drop b{display:block;font-size:13px}.drop small{color:var(--mut);font-size:11px}
 .plus{width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);display:grid;place-items:center;font-size:24px;color:var(--acc)}
 .mid{flex:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.spacer{width:96px;height:80px;flex:none}
 .style{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:12px;color:var(--mut)}
-#gen{position:fixed;top:16px;right:16px;z-index:50;width:96px;height:96px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,#10b981,#0d9488);font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 10px 30px -5px rgba(16,185,129,.45)}
+#gen{position:fixed;top:16px;right:16px;z-index:50;width:96px;height:96px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,#3B82F6,#2563EB);font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 10px 30px -5px rgba(59,130,246,.45)}
 #gen:hover:not(:disabled){transform:scale(1.04)}#gen:disabled{opacity:.55;cursor:not-allowed}
 .h2{font-size:12px;font-weight:700;color:var(--mut)}.badge{padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
-.badge.done,.badge.processing,.badge.on{background:rgba(16,185,129,.15);border-color:var(--acc);color:#6ee7b7}.badge.error{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5}
+.badge.done,.badge.processing,.badge.on{background:rgba(59,130,246,.15);border-color:var(--acc);color:#93C5FD}.badge.error{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5}
 #drawer{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#drawer.open{display:block}
 .sec{margin-bottom:20px}.sec>.h2{color:var(--acc);margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.cat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(11,13,16,.6)}.cat.on{border-color:rgba(16,185,129,.55);background:var(--bg)}
+.cat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(10,14,23,.6)}.cat.on{border-color:rgba(59,130,246,.55);background:var(--bg)}
 .chk{display:flex;align-items:center;gap:8px;flex:1;font-weight:600;font-size:12px;cursor:pointer}.chk input{accent-color:var(--acc);width:16px;height:16px}
 .opts{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:6px}.opts .chip{font-size:11px;padding:4px 9px}
-.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#2dd4bf);transition:width .3s}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3B82F6,#60A5FA);transition:width .3s}
 .item{position:relative;display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px;cursor:pointer}
-.item.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 24px -4px rgba(16,185,129,.35)}.item.proc{border-color:var(--acc)}
+.item.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 24px -4px rgba(59,130,246,.35)}.item.proc{border-color:var(--acc)}
 .item.sel::before{content:"✓";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#000;font-weight:900;display:grid;place-items:center}
-.thumb{width:192px;height:192px;flex:none;background:#07090c;border:1px solid var(--line);border-radius:12px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.thumb{width:192px;height:192px;flex:none;background:#070B14;border:1px solid var(--line);border-radius:12px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .nm{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
 .err{font-size:12px;color:#fca5a5;background:rgba(127,29,29,.35);border:1px solid rgba(239,68,68,.4);border-radius:12px;padding:8px 12px}
-#sel{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;background:rgba(21,26,34,.96);border:1px solid rgba(16,185,129,.6);border-radius:16px;padding:10px 14px;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+#sel{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;background:rgba(17,28,48,.96);border:1px solid rgba(59,130,246,.6);border-radius:16px;padding:10px 14px;box-shadow:0 20px 40px rgba(0,0,0,.6)}
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.8);padding:16px}.modal.open{display:flex}
 .dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;max-width:440px;padding:22px;display:flex;flex-direction:column;gap:14px}.dlg label{font-size:12px;font-weight:600}.dlg p{margin:6px 0 0;font-size:11px;color:var(--mut)}
 #lb img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px}#lb{flex-direction:column;gap:10px;font-size:12px}
 #toasts{position:fixed;bottom:20px;right:20px;z-index:70;display:flex;flex-direction:column;gap:8px;max-width:320px;pointer-events:none}
-.toast{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}.toast.success{border-color:var(--acc);color:#a7f3d0}.toast.error{border-color:#ef4444;color:#fecaca}
+.toast{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}.toast.success{border-color:var(--acc);color:#BFDBFE}.toast.error{border-color:#ef4444;color:#fecaca}
 @media(max-width:700px){.item{flex-direction:column}.thumb{margin:0 auto}#gen{width:76px;height:76px;font-size:10px}header .wrap{padding-right:100px}.spacer{display:none}}
 @media(max-width:1023px){.spacer{display:none}}
 .thumb{position:relative;cursor:pointer}.zoom{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.7)}.empty{text-align:center;padding:40px 0;color:#6b7280;font-size:13px}.item{cursor:default}
@@ -74,19 +74,19 @@ header .wrap.hd{padding:14px 16px}
 .toast{pointer-events:auto}.toast .btn{margin-left:8px}
 @media(max-width:700px){.item{grid-template-columns:88px 1fr}.thumb{width:88px;height:88px;margin:0}}
 body{padding-bottom:9rem}
-#gen{position:fixed;top:auto;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;height:auto;z-index:55;border-radius:999px;padding:14px 24px;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 10px 30px -5px rgba(16,185,129,.55),0 0 0 1px rgba(16,185,129,.4)}
+#gen{position:fixed;top:auto;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;height:auto;z-index:55;border-radius:999px;padding:14px 24px;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 10px 30px -5px rgba(59,130,246,.55),0 0 0 1px rgba(59,130,246,.4)}
 #sel{left:16px;right:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:none;border-radius:16px;border-width:1px;padding:8px 12px}
 @media(max-width:700px){#sel{right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);justify-content:space-between}}
-.h2,.sec .h2{font-size:15px;font-weight:900;letter-spacing:-.035em;color:#34d399}
+.h2,.sec .h2{font-size:15px;font-weight:900;letter-spacing:-.035em;color:#60A5FA}
 #pw .h2{font-size:12px;font-weight:700;letter-spacing:0}
-.opthead b{font-size:17px;font-weight:900;letter-spacing:-.04em;color:#34d399}
-.btn.grad{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#facc15,#a855f7) border-box;color:#f3f4f6;font-weight:700}
+.opthead b{font-size:17px;font-weight:900;letter-spacing:-.04em;color:#60A5FA}
+.btn.grad{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#facc15,#a855f7) border-box;color:#F8FAFC;font-weight:700}
 .btn.grad:hover:not(:disabled){border-color:transparent;filter:brightness(1.2)}
 .rwbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .note{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}header{top:env(safe-area-inset-top,0px)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(11,13,16,.93);z-index:31}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(10,14,23,.93);z-index:31}
 .rwdlg{max-width:760px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 body{padding-bottom:10rem}
 #toasts{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto;right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:min(92vw,440px)}
@@ -94,21 +94,39 @@ body{padding-bottom:10rem}
 .toast.out{opacity:0;transform:translateY(-8px)}
 @keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
 .btn{font-weight:700}.btn.on{font-weight:800}
-.btn.solid,.btn.primary{background:linear-gradient(135deg,#10b981,#0d9488);border-color:transparent;color:#fff;font-weight:900;letter-spacing:-.02em;box-shadow:0 6px 18px -6px rgba(16,185,129,.55)}
+.btn.solid,.btn.primary{background:linear-gradient(135deg,#3B82F6,#2563EB);border-color:transparent;color:#fff;font-weight:900;letter-spacing:-.02em;box-shadow:0 6px 18px -6px rgba(59,130,246,.55)}
 .btn.solid:hover:not(:disabled),.btn.primary:hover:not(:disabled){border-color:transparent;filter:brightness(1.1)}
 #gen{width:112px;height:112px;padding:0;border-radius:50%;font-size:17px;font-weight:900;letter-spacing:-.035em;line-height:1.15;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #gen small{display:block;font-size:12px;font-weight:800;letter-spacing:0;opacity:.92}
-@media(max-width:700px){#gen{width:98px;height:98px;font-size:15px}#sel{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px)}}
+@media(max-width:700px){#gen{width:98px;height:98px;font-size:15px}#sel{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 166px)}}
 .tabs{display:flex;margin:18px 0 0;overflow-x:auto}.tabs button{flex:1;white-space:nowrap;padding:11px 14px;font-size:13px;font-weight:900;letter-spacing:-.02em}
 #rwA,#rwB,#genView{display:none}
 body.v-rw #rwA,body.v-rw #rwB,body.v-gen #genView{display:block}
 body.v-rw .dropsec,body.v-rw #pw,body.v-rw #cards,body.v-rw #gen,body.v-rw #sel,body.v-gen .dropsec,body.v-gen #altSec,body.v-gen #pw,body.v-gen #cards,body.v-gen #gen,body.v-gen #sel{display:none!important}
-.cat b{font-size:13px;font-weight:800}.chev{font-size:12px;font-weight:800;color:#34d399}
+.cat b{font-size:13px;font-weight:800}.chev{font-size:12px;font-weight:800;color:#60A5FA}
+#talk{position:fixed;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 124px);z-index:55;border:1.5px solid #60A5FA;background:rgba(17,28,48,.96);color:#60A5FA;border-radius:999px;padding:13px 20px;font-weight:900;font-size:14px;letter-spacing:-.02em;box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
+body.v-rw #talk,body.v-gen #talk{right:16px;bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-width:700px){#talk{right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 108px)}}
+#chat{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);height:62vh;z-index:65;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;box-shadow:0 -20px 60px rgba(0,0,0,.65)}
+#chatLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+#chatAbout{max-width:190px;font-size:12px;padding:6px 10px}
+.msg{max-width:90%;padding:9px 13px;border-radius:16px;font-size:13.5px;line-height:1.55;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:rgba(59,130,246,.18);border:1px solid var(--acc)}.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.pbox{margin:8px 0;padding:10px;border:1px dashed var(--acc);border-radius:12px;background:rgba(59,130,246,.06)}
+.tl{font-size:12px;font-weight:900;letter-spacing:-.02em;color:#60A5FA;margin-right:4px}
+div.tl{margin:16px 0 10px}
+.btn.solid,.btn.primary,#gen{background:linear-gradient(135deg,#FBBF24,#F59E0B 60%,#D97706);color:#1A1204;border-color:transparent;box-shadow:0 8px 22px -8px rgba(245,158,11,.65)}
+#gen{box-shadow:0 10px 30px -6px rgba(245,158,11,.6),0 0 0 1px rgba(251,191,36,.45)}
+#delAll{position:fixed;right:140px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 33px);z-index:55;border:1.5px solid #F87171;background:rgba(17,28,48,.96);color:#F87171;border-radius:999px;padding:13px 20px;font-weight:900;font-size:14px;letter-spacing:-.02em;box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
+body.v-rw #delAll,body.v-gen #delAll{display:none!important}
+@media(max-width:700px){#delAll{right:126px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 26px)}}
+.numb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:#fff;color:#000;font-weight:900;font-size:13px;letter-spacing:-.02em;flex:none}
+.nm{font-weight:800}
 </style>
 </head>
 <body>
 <header><div class="wrap hd">
-  <div class="row" style="gap:12px"><span class="logo">mimikry <span style="font-size:.5em;color:#34d399;letter-spacing:0">2.0</span></span><span class="badge" id="cnt">0 / 20 Images</span></div>
+  <div class="row" style="gap:12px"><span class="logo">mimikry <span style="font-size:.5em;color:#60A5FA;letter-spacing:0">2.0</span></span><span class="badge" id="cnt">0 / 20 Images</span></div>
   <div class="row">
     <button class="btn on" id="copyAll" hidden>Copy all prompts</button><button class="btn" id="txtBtn" hidden>TXT</button><button class="btn" id="jsonBtn" hidden>JSON</button><button class="btn danger" id="clearBtn" hidden>Clear all</button>
     <button class="btn" id="apiBtn"><span id="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:6px"></span>API &amp; Model</button>
@@ -131,8 +149,7 @@ body.v-rw .dropsec,body.v-rw #pw,body.v-rw #cards,body.v-rw #gen,body.v-rw #sel,
   <section class="panel" id="altSec">
     <button class="opthead" id="altToggle"><b>Customize</b><span class="row" id="optSum"></span><span class="chev" id="chev">▾</span></button>
     <div id="drawer">
-      <div class="sec"><div class="row"><button class="chip" id="ignTxt">Ignore text in image</button><small style="color:var(--mut)">Skips lettering on clothes, logos, captions and text around screenshots.</small></div></div>
-      <div class="sec"><div class="h2">Output</div>
+      <div class="sec"><div class="h2">Output</div><small id="lenHint" style="color:var(--mut);display:block;margin:4px 0 8px"></small>
         <div class="row"><div class="seg"><button id="lenS">Standard</button><button id="lenD">Extra detailed</button></div>
           <button class="btn" id="mature"></button>
           <div class="style">Style <div class="seg"><button id="stA">Auto</button><button id="stM">Manual</button></div><select id="stSel"></select></div></div></div>
@@ -156,7 +173,7 @@ body.v-rw .dropsec,body.v-rw #pw,body.v-rw #cards,body.v-rw #gen,body.v-rw #sel,
   </section>
 
   <div class="panel" id="pw" hidden>
-    <div class="row between h2"><span id="pt" style="color:#6ee7b7"></span><span id="pc"></span></div>
+    <div class="row between h2"><span id="pt" style="color:#93C5FD"></span><span id="pc"></span></div>
     <div class="bar"><i id="pb"></i></div>
   </div>
 
@@ -184,6 +201,15 @@ body.v-rw .dropsec,body.v-rw #pw,body.v-rw #cards,body.v-rw #gen,body.v-rw #sel,
   <div id="rwBody" style="display:flex;flex-direction:column;gap:10px"></div>
 </div></div>
 
+<div id="chat" hidden>
+  <div class="row between"><b class="h2">Talk to Agent</b><span class="row"><select id="chatAbout"></select><button class="btn sm" id="chatClear">New chat</button><button class="btn sm" id="chatX">✕</button></span></div>
+  <div id="chatLog"></div>
+  <div class="row" id="chatChips"><button class="chip">Make it more candid</button><button class="chip">Give me 3 variations</button><button class="chip">What could be improved?</button></div>
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="chatIn" rows="2" placeholder="Ask anything, e.g. make #2 feel more candid…" style="min-height:0"></textarea><button class="btn primary" id="chatSend">Send</button></div>
+</div>
+<button id="delAll" type="button" hidden>🗑 Delete All Images</button>
+<button id="talk" type="button">💬 Talk to Agent</button>
+
 <div class="modal" id="mkModal"><div class="dlg rwdlg">
   <div class="row between"><b id="mkTitle" style="font-size:15px"></b><button class="btn sm" id="mkX">✕</button></div>
   <div class="seg" style="align-self:flex-start"><button id="mkImg" class="on">Image</button><button id="mkVid">Video</button></div>
@@ -205,16 +231,21 @@ const EMBEDDED_KEY='';
 const MAX=20,CONC=2,KEY='mimikry_gemini_api_key',MKEY='mimikry_gemini_model',DEF='gemini-3.5-flash-lite';
 const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash'];
 const STYLES=['Smartphone','Professional camera','Studio photo','Webcam quality'];
+const STYLE_LINE={'Smartphone':'a casual smartphone or selfie-style photo','Professional camera':'a photo taken with a professional camera, with sharp detail and natural depth of field','Studio photo':'a studio photo with controlled, even lighting and a clean backdrop','Webcam quality':'the usual low-resolution webcam image quality: soft, slightly grainy and flat'};
+const ADD={real:['Real Photo','Make the prompt read as an authentic, real photograph: natural skin texture, true-to-life lighting and colour, and no CGI, illustration or over-polished look.'],uniq:['Unique Face','Give the subject a unique, distinctive, non-generic face with authentic natural features.']};
+const IGN={ign:['Text','text, lettering, logos, captions, watermarks and interface elements (for example writing on clothing, signs, or the text and borders around a screenshot)'],noFreck:['Freckles','freckles'],noPose:['Pose','the pose, body position and action of the people']};
+const toggleLines=()=>{const a=Object.keys(ADD).filter(k=>S[k]).map(k=>ADD[k][1]),g=Object.keys(IGN).filter(k=>S[k]).map(k=>IGN[k][1]);return a.concat(g.length?['LEAVE OUT (do not mention, quote or describe): '+g.join('; ')+'. Describe only the rest of the photograph.']:[])};
 const FOCUS={
 'Body / Bodies':'describe each body in detail: shape, build, proportions, and the apparent ethnicity or nationality where it can be judged from the photo',
 'Unique face':'capture the distinctive facial features: face shape, eyes, brows, nose, lips, jawline, cheekbones, freckles, moles and any asymmetry',
 'Skin':'describe skin colour and undertone, texture, pores, quality, sheen, blemishes and tan lines',
 'Facial expression':'describe the expression, mouth, brow, gaze direction and the emotion conveyed',
-'Hair / Hairstyle':'identify the haircut and style, length, colour, texture, parting, stray or loose strands, and whether it looks messy or tidy',
+'Hair / Hairstyle':'hair colour, length, shape, the name of the hairstyle, texture, loose or stray strands, and any hair accessories',
 'Clothing & Fabrics':'name each garment and its type, cut and shape, materials, colours and patterns, and whether it is crumpled or tidy',
 'Lighting & Shadows':'describe light direction, quality and colour temperature, shadow shape and softness, and highlights',
 'Camera style':'identify the photographic style: camera type, lens, depth of field, grain, colour grading and processing',
-'Composition':'identify the shot type (close-up, upper body, portrait, full body), camera angle and height, subject placement and cropping'};
+'Composition':'identify the shot type (close-up, upper body, portrait, full body), camera angle and height, subject placement and cropping',
+'Scene / Background':'describe the setting and background: type of location, walls, furniture, props, depth and any other visible environment details'};
 const HINTS=Object.keys(FOCUS);
 const CATS=[
 ['hair','Hair','e.g., long wavy chestnut hair, messy bun...','tousled shoulder-length dark waves'],
@@ -234,8 +265,9 @@ const CATS=[
 ['composition','Composition','e.g., close-up, upper body, low angle...','medium three-quarter portrait'],
 ['palette','Colour palette','e.g., warm earth tones, muted teal...','muted warm earth tones']];
 
+const full=new Set();
 let items=[],sel=new Set(),busy=false,tm,rwOpen=null,view='img',rwItem={text:'',alt:{}},rwTa=null,rwUndo=null;
-let S={v:2,ign:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
+let S={v:2,ign:false,real:false,noFreck:false,noPose:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
 const initAlt=()=>CATS.forEach(c=>{if(!S.alt[c[0]])S.alt[c[0]]={on:false,val:''}});initAlt();
 
 const ls={get:k=>{let v='';try{v=(localStorage.getItem(k)||'').trim()}catch{}return v||(k===KEY?EMBEDDED_KEY.trim():'')},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
@@ -288,30 +320,32 @@ async function addFiles(list){
 // ---- prompt + Gemini ----
 function alterList(it){
   const l=[];
-  if(S.uniq)l.push('Give the subject a unique, distinctive, non-generic face with authentic natural features.');
+  
   if(S.addText.trim())l.push('Incorporate: '+S.addText.trim());
   CATS.forEach(([id,label])=>{const a=S.alt[id],v=((it&&it.alt&&it.alt[id])||a.val||'').trim();if(a.on&&v)l.push(label+': '+v)});
   return l}
 function instruction(alts,it){
   const p=['You are mimikry, an expert reverse image-to-prompt analyst. Analyze the provided image and write a rich, cohesive, ready-to-use image generation prompt.'];
-  p.push(S.len==='detailed'?'Write an extra detailed, expansive prompt covering fine textures, micro-expressions, spatial depth, optical lens qualities, lighting ratios, and exact positioning.':'Write a clear, natural, well-structured descriptive prompt capturing all key visual elements cleanly.');
+  p.push(S.len==='detailed'?'Write an elaborate, richly detailed prompt of 1000 to 2000 characters, based closely on this specific image: the scene, each person, clothing and fabrics, colours, textures, micro-expressions, spatial depth, lighting ratios and exact positioning.':'Write a short, basic prompt (roughly 300 to 600 characters) that simply describes the scene, the people, their clothes, the colours, the mood and the style of the photo.');
   if(S.mature)p.push(`MATURE & ANATOMICAL MODE (ACTIVE):
 - Use direct, literal, objective, and anatomically accurate terminology.
 - Do NOT use euphemisms, vague summaries, or softened phrases (never write "intimate interaction", "suggestive pose", "affectionate moment", or "exposed skin" when specific physical placement, body parts, contact, or actions are visible).
 - Describe exact body positioning, limb placement, points of physical contact, facial expressions, and visible anatomy plainly and clinically as an objective visual caption.
 - Describe poses and actions exactly as they appear, including kissing, one person sitting on or straddling another, and any sexual or intimate position or act, in plain direct words, without softening or leaving anything out.
 - If anyone in the photo appears to be under 18, do not describe the image at all; reply only with: Cannot describe: a person may be a minor.`);
-  p.push(S.style==='manual'?'IMAGE STYLE: Write the prompt so it reads as a "'+S.styleVal+'" photograph, using concrete optical, lens, lighting and grain traits typical of it.':'IMAGE STYLE: Automatically detect and accurately describe the visual medium and photographic/artistic style.');
+  p.push(S.style==='manual'?'IMAGE STYLE: Add one simple sentence saying the image looks like '+STYLE_LINE[S.styleVal]+'. Do not describe camera hardware, sensors or lens specifications.'+(S.styleVal==='Webcam quality'?' Do not make the people or the scene look less real or less detailed; only mention the usual webcam image quality.':''):'IMAGE STYLE: Automatically detect and accurately describe the visual medium and photographic/artistic style.');
   const fl=S.hints.filter(h=>FOCUS[h]).map(h=>'- '+h+': '+FOCUS[h]);if(S.focusText.trim())fl.push('- '+S.focusText.trim());
-  if(fl.length)p.push('POINTS OF FOCUS (study these aspects of the original photo closely and describe each in precise, specific detail in the new prompt):\n'+fl.join('\n'));
+  if(fl.length)p.push('POINTS OF FOCUS: for each point below, add one or two extra sentences about it, based on this photo, in addition to the rest of the prompt:\n'+fl.join('\n'));
   const al=alts?alterList(it):[];
   if(al.length)p.push('APPLY THESE CHANGES SEAMLESSLY (an entry written "current → new" means replace the current with the new; keep everything else from the photo):\n- '+al.join('\n- '));
-  if(S.ign)p.push('IGNORE TEXT: Do not mention, quote or describe any text, lettering, logos, captions, watermarks or interface elements in the image (for example writing on clothing, signs, or the text and borders around a screenshot). Describe only the photograph itself.');
+  if(alts&&it&&(it.prompt||'').trim().length>200)p.push('LENGTH (overrides the length guidance above): make this prompt about as long as the previous prompt for this photo, roughly '+it.prompt.trim().length+' characters, and do not make it shorter.');
+  toggleLines().forEach(x=>p.push(x));
   p.push('Return ONLY the final prompt text without preamble, markdown headers, or bullet lists.');
   return p.join('\n\n')}
 async function gemini(it,ins,safety='BLOCK_NONE',n=0){
   const key=ls.get(KEY);if(!key)throw new Error('NO_KEY');
   const body={contents:[{parts:[{text:ins},...(it.url?[{inline_data:{mime_type:it.mime,data:it.url.split(',')[1]}}]:[])]}],generationConfig:{temperature:.7,maxOutputTokens:S.len==='detailed'?3072:2048}};
+  if(it.chat){body.contents=it.chat;body.systemInstruction={parts:[{text:ins}]}}
   if(S.mature)body.safetySettings=['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c=>({category:'HARM_CATEGORY_'+c,threshold:safety}));
   const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model())+':generateContent';
   const post=(u,h)=>fetch(u,{method:'POST',signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(90000):undefined,headers:{'Content-Type':'application/json',...h},body:JSON.stringify(body)});
@@ -340,7 +374,7 @@ async function generateInner(T,alts){
   if(ok)toast('Generated '+ok+' prompt'+(ok>1?'s':'')+'!','success')}
 
 // ---- rendering ----
-function renderControls(){$('ignTxt').classList.toggle('on',!!S.ign);
+function renderControls(){$('lenHint').textContent=S.len==='detailed'?'Elaborate prompt for each photo, about 1000–2000 characters.':'Short, basic prompt: scene, people, clothes, colours, mood and photo style.';
   $('lenS').classList.toggle('on',S.len==='standard');$('lenD').classList.toggle('on',S.len==='detailed');
   const m=$('mature');m.classList.toggle('on',S.mature);m.textContent='Mature & Anatomical: '+(S.mature?'ON':'OFF');
   $('stA').classList.toggle('on',S.style==='auto');$('stM').classList.toggle('on',S.style==='manual');
@@ -356,11 +390,11 @@ const suggestPrompt=(label,t)=>(t&&t.url?'Look carefully at this photo.':'Read t
 function buildRewrite(host,it){
   host.innerHTML='';const img=it&&it.url;
   if(img)host.append(el('div','h2','Customize the prompt'));
-  host.append(el('small','note','Tap the points you want to change. A field opens for each one: type your own wording or tap Suggest.'));
-  const ch=el('div','row'),fl=el('div','grid'),uq=el('button','chip'+(S.uniq?' on':''),'Unique face'),tx=el(img?'textarea':'input');
+  host.append(el('small','note','Switch on what to add or ignore, or tap a point to change it. A field opens for each point: type your own wording or tap Suggest. Then press Apply.'));
+  const ch=el('div','row'),fl=el('div','grid'),tx=el(img?'textarea':'input');
   if(img)tx.rows=3;else tx.type='text';
   tx.placeholder=img?'Type your own change, e.g. make her stand and look back over her shoulder…':'Custom words to weave into the prompt…';tx.value=S.addText;tx.style.cssText='margin-top:8px';
-  uq.onclick=()=>{S.uniq=!S.uniq;uq.classList.toggle('on',S.uniq);saveSoon()};tx.oninput=()=>{S.addText=tx.value;saveSoon()};ch.append(uq);
+  tx.oninput=()=>{S.addText=tx.value;saveSoon()};
   const draw=()=>{fl.innerHTML='';CATS.forEach(([id,label,ph,sug])=>{const a=S.alt[id];if(!a.on)return;
     const box=el('div','cat on'),h=el('div','row between'),sb=el('button','btn sm','✦ Suggest'),inp=el('textarea'),nt=el('small','note');
     h.append(el('b',null,label),sb);inp.rows=5;inp.placeholder=ph;inp.value=a.val||'';inp.style.cssText='margin-top:8px;min-height:0';
@@ -380,11 +414,12 @@ function buildRewrite(host,it){
   CATS.forEach(([id,label])=>{const a=S.alt[id],c=el('button','chip'+(a.on?' on':''),label);c.onclick=()=>{a.on=!a.on;c.classList.toggle('on',a.on);draw();saveSoon()};ch.append(c)});
   draw();
   const bar=el('div','row end'),rs=el('button','btn sm danger','Reset');
-  rs.onclick=()=>{S.uniq=false;S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
-  if(img){const re=el('button','btn','↻ Re-read photo with changes'),go=el('button','btn solid','Rewrite prompt');
-    re.onclick=()=>{closeRw();generate([it],true)};go.onclick=()=>rewriteItem(it,go);bar.append(re,go)}
-  else if(view!=='rw'){const aa=el('button','btn solid applyAll',applyLbl());aa.onclick=()=>generate(targets(),true);bar.append(aa)}
-  host.append(ch,tx,fl,bar)}
+  rs.onclick=()=>{S.uniq=S.real=S.ign=S.noFreck=S.noPose=false;S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
+  if(img){const re=el('button','btn','↻ Re-read photo with changes'),go=el('button','btn solid','Apply');
+    const cp2=el('button','btn on','Copy prompt');cp2.onclick=()=>copy((rwTa&&rwTa.value)||it.prompt);re.onclick=()=>{closeRw();generate([it],true)};go.onclick=()=>rewriteItem(it,go);bar.append(re,cp2,go)}
+  else if(view!=='rw'){const aa=el('button','btn solid','Apply to All and Generate'),as=el('button','btn solid applySel','Apply to Selected and Generate');as.disabled=!sel.size;as.title='Tick one or more photos first';aa.onclick=()=>generate([...items],true);as.onclick=()=>generate(items.filter(i=>sel.has(i.id)),true);bar.append(aa,as)}
+  const grp=(t,m)=>{const w=el('div','row');w.append(el('span','tl',t));Object.keys(m).forEach(k=>{const c=el('button','chip'+(S[k]?' on':''),m[k][0]);c.onclick=()=>{S[k]=!S[k];c.classList.toggle('on',S[k]);saveSoon()};w.append(c)});return w};
+  host.append(grp('Add to the prompt',ADD),grp('Ignore in the prompt',IGN),el('div','tl','Change specific points'),ch,tx,fl,bar)}
 function renderDrawer(){
   $('drawer').classList.toggle('open',S.open);$('chev').textContent=S.open?'▲ Collapse':'▾ Expand';
   const h=$('rwTop'),at=items.findIndex(i=>i.id===rwOpen);if(at<0)rwOpen=null;
@@ -409,13 +444,45 @@ async function makeVid(){
   const b=$('mkMake');b.disabled=true;b.textContent='Writing…';
   try{mk.vid=await gemini(mk.it,videoIns(mk.img));renderMk()}catch(e){toast(e.message,'error')}
   b.disabled=false;b.textContent='✦ Make video version'}
-const rewriteIns=(t,it)=>{const al=alterList(it);return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish and tighten the wording.\n\n')+(S.len==='detailed'?'Make the result rich and detailed.':'Keep the result concise.')+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
+let chat=[],chatBusy=false;
+const targetNo=()=>{const a=$('chatAbout').value;return a==='all'?(items.length===1?1:null):+a+1};
+function chatSys(it){
+  const al=alterList().concat(toggleLines()),foc=S.hints.join(', '),L=items.slice(0,20).map((x,i)=>'#'+(i+1)+' '+x.name+': '+(x.prompt?x.prompt.slice(0,1500):'(no prompt yet)')).join('\n');
+  return 'You are the assistant inside mimikry, an app that turns photos into image-generation prompts. Help the user shape ideas, prompts and results: brainstorm, suggest variations, critique, and write improved prompts. Be concise and practical.\n\nSettings: length='+S.len+'; style='+(S.style==='manual'?S.styleVal:'auto')+'; ignore text in image='+(S.ign?'on':'off')+(foc?'; points of focus: '+foc:'')+(al.length?'\nCustomize choices:\n- '+al.join('\n- '):'')+'\n\nPhotos and their current prompts:\n'+(L||'(no photos yet)')+(it?'\n\nThe user is currently talking about photo #'+(items.indexOf(it)+1)+', which is attached.':'')+'\n\nWhen you propose a ready-to-use prompt for a photo, put it inside <prompt for="N">...</prompt> (N is the photo number), as one paragraph, and keep your comments outside the tags.'+(S.mature?'\n\nMature & Anatomical mode is ON: use direct, literal, explicit terminology for bodies, poses and actions, without euphemisms. Never write sexual content about anyone who appears to be under 18.':'')}
+function pbox(t,no){
+  const b=el('div','pbox'),p=el('div',null,t),r=el('div','row end'),cp=el('button','btn sm','Copy');p.style.whiteSpace='pre-wrap';cp.onclick=()=>copy(t);r.append(cp);
+  if(no&&items[no-1]){const u=el('button','btn sm solid','Use this for #'+no);
+    u.onclick=()=>{const it=items[no-1],old=it.prompt;it.prev=old;it.prompt=t;renderCards();saveSoon();undoToast('Prompt updated for #'+no+'.',()=>{it.prompt=old;renderCards();saveSoon()})};r.append(u)}
+  b.append(p,r);return b}
+function renderChat(){
+  const L=$('chatLog');L.innerHTML='';
+  if(!chat.length)L.append(el('div','msg ai','Hi! Choose a photo above (or All prompts) and tell me what you want to explore or change. I can brainstorm, suggest variations and write a new prompt you can apply with one tap.'));
+  chat.forEach(m=>{const b=el('div','msg '+(m.role==='user'?'me':'ai'));
+    if(m.role==='user')b.textContent=m.text;
+    else{const re=/<prompt(?:\s+for="?(\d+)"?)?\s*>([\s\S]*?)<\/prompt>/gi;let last=0,x;
+      while((x=re.exec(m.text))){if(x.index>last)b.append(document.createTextNode(m.text.slice(last,x.index)));b.append(pbox(x[2].trim(),x[1]?+x[1]:targetNo()));last=re.lastIndex}
+      if(last<m.text.length)b.append(document.createTextNode(m.text.slice(last)))}
+    L.append(b)});
+  if(chatBusy)L.append(el('div','msg ai','…'));
+  $('chatSend').disabled=chatBusy;L.scrollTop=L.scrollHeight}
+function openChat(){
+  const a=$('chatAbout'),keep=a.value;a.innerHTML='';a.append(new Option('All prompts','all'));items.forEach((it,i)=>a.append(new Option('#'+(i+1)+' '+it.name.slice(0,22),String(i))));
+  const one=[...sel][0];a.value=sel.size===1?String(items.findIndex(i=>i.id===one)):([...a.options].some(o=>o.value===keep)?keep:'all');
+  $('chat').hidden=false;renderChat()}
+async function sendChat(){
+  const txt=$('chatIn').value.trim();if(!txt||chatBusy)return;if(!ls.get(KEY)){openApi();return}
+  const ab=$('chatAbout').value,it=ab==='all'?null:items[+ab];chat.push({role:'user',text:txt});$('chatIn').value='';chatBusy=true;renderChat();
+  try{const c=chat.map(m=>({role:m.role,parts:[{text:m.text}]}));if(it&&it.url)c[c.length-1].parts.push({inline_data:{mime_type:it.mime,data:it.url.split(',')[1]}});
+    chat.push({role:'model',text:await gemini({chat:c},chatSys(it))})}
+  catch(e){chat.push({role:'model',text:'⚠ '+e.message})}
+  chatBusy=false;renderChat()}
+const rewriteIns=(t,it)=>{const al=alterList(it).concat(toggleLines());return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish the wording and keep the same length.\n\n')+'LENGTH: Keep the rewritten prompt about as long as the original, roughly '+t.length+' characters and never shorter than about '+Math.round(t.length*.9)+'. Keep every detail that is not being changed, write any new details at the same level of detail as the rest, and return the complete prompt, not a summary.'+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
 function setView(v){view=v;document.body.className='v-'+v;[['tImg','img'],['tRw','rw'],['tGen','gen']].forEach(([id,k])=>$(id).classList.toggle('on',k===v));renderDrawer()}
 async function rewriteItem(it,btn){
   const t=((rwTa&&rwTa.value)||it.prompt||'').trim();if(!t)return toast('No prompt to rewrite yet.','error');
   if(!ls.get(KEY)){openApi();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Rewriting…';
-  try{it.prev=it.prompt;it.prompt=await gemini({},rewriteIns(t,it));if(rwTa)rwTa.value=it.prompt;if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
+  try{it.prev=it.prompt;it.prompt=await gemini({},rewriteIns(t,it));if(rwTa){rwTa.value=it.prompt;rwTa.dispatchEvent(new Event('input'))}if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
   catch(e){toast(e.message,'error')}
   btn.disabled=false;btn.textContent=old}
 async function rewrite(){
@@ -426,7 +493,7 @@ async function rewrite(){
 function openRw(it){
   $('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;
   const b=$('rwBody'),hd=el('div','row between'),ta=el('textarea'),u=el('button','btn sm','↶ Undo last rewrite'),host=el('div');
-  b.innerHTML='';ta.rows=7;ta.value=it.prompt;ta.oninput=()=>{it.prompt=ta.value;saveSoon()};rwTa=ta;
+  b.innerHTML='';ta.rows=7;ta.value=it.prompt;const fitP=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,Math.round(innerHeight*.5))+'px'};ta.oninput=()=>{it.prompt=ta.value;saveSoon();fitP()};rwTa=ta;setTimeout(fitP,50);
   u.hidden=!it.prev;rwUndo=u;u.onclick=()=>{const c=it.prompt;it.prompt=it.prev;it.prev=c;ta.value=it.prompt;renderCards();saveSoon()};
   hd.append(el('div','h2','Current prompt'),u);b.append(hd,ta,host);buildRewrite(host,it);$('rwModal').classList.add('open')}
 function closeRw(){$('rwModal').classList.remove('open')}
@@ -445,31 +512,33 @@ function renderCards(){
     th.onclick=()=>{$('lbImg').src=it.url;$('lbCap').textContent=it.name+' · '+it.dims+' · '+it.size;$('lb').classList.add('open')};
     th.append(im,cb);
     const r=el('div','grow'),head=el('div','row between');
-    head.append(el('span','nm','#'+(i+1)+'  '+it.name),el('span','badge '+it.status,{ready:'Pending',processing:'Analyzing…',done:'Ready',error:'Error'}[it.status]));r.append(head);
+    const lf=el('div','row');lf.style.cssText='flex-wrap:nowrap;min-width:0';lf.append(el('span','numb','#'+(i+1)),el('span','nm',it.name));head.append(lf,el('span','badge '+it.status,{ready:'Pending',processing:'Analyzing…',done:'Ready',error:'Error'}[it.status]));r.append(head);
     if(it.status==='error'&&it.error)r.append(el('div','err',it.error));
-    const ta=el('textarea');ta.rows=5;ta.value=it.prompt;ta.placeholder='Generated prompt will appear here…';ta.oninput=()=>{it.prompt=ta.value;saveSoon()};
+    const ta=el('textarea');ta.rows=5;ta.value=it.prompt;ta.placeholder='Generated prompt will appear here…';const fitTa=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'};ta.oninput=()=>{it.prompt=ta.value;saveSoon();if(full.has(it.id))fitTa()};if(full.has(it.id))setTimeout(fitTa,0);
     const act=el('div','row end'),rm=el('button','btn icon danger','✕'),cp=el('button','btn primary','Copy prompt');
     rm.title='Remove image';
     rm.onclick=()=>{const at=items.indexOf(it);if(rwOpen===it.id){rwOpen=null;renderDrawer()}items=items.filter(x=>x!==it);sel.delete(it.id);renderCards();renderBar();saveSoon();
       undoToast('Image removed.',()=>{items.splice(Math.min(at,items.length),0,it);renderCards();renderBar();saveSoon()})};
     cp.onclick=()=>copy(it.prompt);act.append(rm);
-    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.onclick=()=>openRw(it);act.append(cz);const mkb=el('button','btn on','Create image / video');mkb.onclick=()=>openMk(it);act.append(mkb)}
-    const ga=el('button','btn',it.prompt.trim()||it.status==='error'?'↻ Generate again':'▶ Generate');ga.disabled=busy;ga.title='Read the photo again and write a fresh prompt';ga.onclick=()=>generate([it],false);act.append(ga,cp);r.append(ta,act);
+    if(it.prompt.trim()){const cz=el('button','btn grad','Customize');cz.onclick=()=>{try{openRw(it)}catch(e){toast('Could not open Customize: '+e.message,'error')}};act.append(cz);const mkb=el('button','btn on','Create image / video');mkb.onclick=()=>openMk(it);act.append(mkb)}
+    const ga=el('button','btn',it.prompt.trim()||it.status==='error'?'↻ Generate again':'▶ Generate');ga.disabled=busy;ga.title='Read the photo again and write a fresh prompt';ga.onclick=()=>generate([it],false);if(it.prompt.trim()){const vf=el('button','btn',full.has(it.id)?'Show less':'View full prompt');
+      vf.onclick=()=>{if(full.has(it.id)){full.delete(it.id);ta.style.height='';vf.textContent='View full prompt'}else{full.add(it.id);fitTa();vf.textContent='Show less'}};act.append(ga,vf,cp)}else act.append(ga,cp);r.append(ta,act);
     if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
     card.append(th,r);box.append(card)})}
 function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.innerHTML=busy?'Working…':n?'Generate<small>'+n+' prompt'+(n===1?'':'s')+'</small>':'Generate<small>prompts</small>'}
 function renderBar(){
   const n=items.length;$('sel').hidden=!n;$('drop').classList.toggle('compact',n>0);
   $('dropT').textContent=n?'Add more images (drop, paste or click)':'Drop images here, paste, or click to browse';
-  ['copyAll','txtBtn','jsonBtn','clearBtn'].forEach(id=>$(id).hidden=!n);
+  ['copyAll','txtBtn','jsonBtn','clearBtn','delAll'].forEach(id=>$(id).hidden=!n);
   $('selN').textContent=sel.size?sel.size+' selected':n+' image'+(n===1?'':'s');
-  $('selAlt').hidden=$('selClr').hidden=!sel.size;$('selAll').hidden=sel.size===n;document.querySelectorAll('.applyAll').forEach(b=>b.textContent=applyLbl());renderGen()}
-function renderKey(){const k=!!ls.get(KEY);$('dot').style.background=k?'#10b981':'#fbbf24';$('keyHint').hidden=k}
+  $('selAlt').hidden=$('selClr').hidden=!sel.size;$('selAll').hidden=sel.size===n;document.querySelectorAll('.applySel').forEach(b=>b.disabled=!sel.size);renderGen()}
+function renderKey(){const k=!!ls.get(KEY);$('dot').style.background=k?'#34d399':'#fbbf24';$('keyHint').hidden=k}
 function renderSum(){
   const b=$('optSum');if(!b)return;b.innerHTML='';const add=(t,h)=>b.append(el('span','badge'+(h?' on':''),t));
   
   const f=S.hints.length+(S.focusText.trim()?1:0);if(f)add('Focus: '+f,true);
-  const a=alterList().length;if(a)add(a+' alteration'+(a===1?'':'s'),true)}
+  const a=alterList().length+[S.real,S.uniq,S.ign,S.noFreck,S.noPose].filter(Boolean).length;if(a)add(a+' alteration'+(a===1?'':'s'),true)}
+function deleteAll(){if(!items.length)return;const old=items;items=[];sel.clear();rwOpen=null;full.clear();wipe();renderCards();renderBar();undoToast('All '+old.length+' images deleted.',()=>{items=old;renderCards();renderBar();saveSoon()})}
 function undoToast(m,fn){const e=el('div','toast',m),b=el('button','btn sm','Undo');b.onclick=()=>{fn();e.remove()};e.append(b);$('toasts').append(e);setTimeout(()=>e.remove(),6000)}
 function renderAll(){renderControls();renderChips();renderDrawer();renderCards();renderBar();renderKey()}
 
@@ -510,8 +579,8 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('ignTxt').onclick=()=>{S.ign=!S.ign;renderControls();saveSoon()};$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk()}})}
+  $('lbX').onclick=closeLb;$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk();$('chat').hidden=true}})}
 
 (async function init(){
   $('stSel').innerHTML=STYLES.map(s=>'<option>'+s+'</option>').join('');
