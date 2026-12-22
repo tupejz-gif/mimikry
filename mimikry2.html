@@ -122,6 +122,41 @@ body.v-rw #delAll,body.v-gen #delAll{display:none!important}
 @media(max-width:700px){#delAll{right:126px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 26px)}}
 .numb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:#fff;color:#000;font-weight:900;font-size:13px;letter-spacing:-.02em;flex:none}
 .nm{font-weight:800}
+body{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--card);border-top:1px solid var(--line);padding:10px max(14px,calc((100% - 1168px)/2)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.dockrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.dockbtns{display:flex;gap:8px;margin-left:auto}
+#dock #sel{position:static;transform:none;box-shadow:none;background:transparent;border:0;padding:0;border-radius:0}
+#dock #talk,#dock #delAll{position:static;padding:9px 16px;font-size:13px;box-shadow:none}
+#dock #gen{position:static;width:100%;height:56px;padding:0;border-radius:14px;font-size:18px;letter-spacing:-.02em;display:flex;flex-direction:row;align-items:center;justify-content:center;background:#F59E0B;border:0;box-shadow:none}
+#dock #gen:hover:not(:disabled){transform:none;filter:brightness(1.08)}
+#altSec{--bg:#F1F5F9;--card:#FFFFFF;--line:#CBD5E1;--mut:#475569;color:#0F172A}
+#altSec .h2,#altSec .opthead b,#altSec .tl,#altSec .chev{color:#0B2A5B}
+#altSec .btn,#altSec .chip{color:#0F172A}
+#altSec .chip{background:#fff;border-color:#CBD5E1}
+#altSec .btn.on,#altSec .chip.on{background:#DBEAFE;border-color:#2563EB;color:#1E3A8A}
+#altSec .badge.on{color:#1E3A8A}
+#altSec .btn.danger:hover{color:#B91C1C;border-color:#DC2626}
+#altSec .cat{background:#F8FAFC}
+.drop{background:#F6C445;border-color:#8A6100;color:#1A1204}
+.drop:hover,.drop.over{background:#FFD35C;border-color:#6B4A00}
+.drop small{color:#5B4200}.drop .plus{border-color:#1A1204;color:#1A1204}
+header{background:#0A0E17;backdrop-filter:none}body::before{background:#0A0E17}
+.col,#rwTop{display:flex;flex-direction:column;gap:10px}
+div.tl{margin:8px 0 0}
+.applybar{margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.btn.primary{background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;box-shadow:0 6px 18px -8px rgba(37,99,235,.7)}
+.btn.solid:disabled,.btn.primary:disabled{background:rgba(148,163,184,.22);color:#7C8BA3;box-shadow:none;opacity:1;border-color:transparent}
+#altSec .btn.solid:disabled{color:#7C8BA3}
+#dock #gen:disabled{background:#1B2A41;color:#7C8BA3;opacity:1}
+.item{position:relative;overflow:hidden}.item>*{position:relative;z-index:1}
+.item>.fillbar{position:absolute;z-index:0;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(245,158,11,.34),rgba(245,158,11,.16));animation:fillgrow 60s cubic-bezier(.12,.55,.25,1) forwards;pointer-events:none}
+.item>.fillbar.flash{width:100%;animation:fadeout .9s ease-out forwards}
+@keyframes fillgrow{from{width:0}to{width:92%}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+.item.proc{border-color:#F59E0B}
+.item.ok{border-color:#F59E0B;box-shadow:inset 0 0 0 2px #F59E0B}.item.ok.sel{box-shadow:inset 0 0 0 2px #F59E0B,0 0 0 1px var(--acc)}
+.item.bad{border-color:#B42318;box-shadow:inset 0 0 0 2px #B42318}.item.bad.sel{box-shadow:inset 0 0 0 2px #B42318,0 0 0 1px var(--acc)}
+.cnt{font-size:11px;font-weight:700;color:var(--mut)}.cnt.over{color:#F87171}
 </style>
 </head>
 <body>
@@ -180,12 +215,16 @@ body.v-rw #delAll,body.v-gen #delAll{display:none!important}
   <section id="cards" hidden></section>
 </main>
 
-<div id="sel" hidden>
+<div id="dock">
+  <div class="dockrow">
+    <div id="sel" hidden>
   <div class="row"><b id="selN" style="font-size:13px"></b><button class="btn sm" id="selAll">Select all</button><button class="btn sm" id="selClr">Clear</button></div>
   <button class="btn" id="selAlt">Alter selected</button>
 </div>
-
-<button id="gen" type="button"></button>
+    <div class="dockbtns"><button id="delAll" type="button" hidden>🗑 Delete All Images</button><button id="talk" type="button">💬 Talk to Agent</button></div>
+  </div>
+  <button id="gen" type="button"></button>
+</div>
 
 <div class="modal" id="api"><div class="dlg">
   <div class="row between"><b>API key &amp; model</b><button class="btn sm" id="apiX">✕</button></div>
@@ -207,8 +246,6 @@ body.v-rw #delAll,body.v-gen #delAll{display:none!important}
   <div class="row" id="chatChips"><button class="chip">Make it more candid</button><button class="chip">Give me 3 variations</button><button class="chip">What could be improved?</button></div>
   <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="chatIn" rows="2" placeholder="Ask anything, e.g. make #2 feel more candid…" style="min-height:0"></textarea><button class="btn primary" id="chatSend">Send</button></div>
 </div>
-<button id="delAll" type="button" hidden>🗑 Delete All Images</button>
-<button id="talk" type="button">💬 Talk to Agent</button>
 
 <div class="modal" id="mkModal"><div class="dlg rwdlg">
   <div class="row between"><b id="mkTitle" style="font-size:15px"></b><button class="btn sm" id="mkX">✕</button></div>
@@ -266,6 +303,12 @@ const CATS=[
 ['palette','Colour palette','e.g., warm earth tones, muted teal...','muted warm earth tones']];
 
 const full=new Set();
+const MAXP=2000;
+function capPrompt(t){t=(t||'').trim();if(t.length<=MAXP)return t;const c=t.slice(0,MAXP),m=[...c.matchAll(/[.!?](?=\s|$)/g)].pop();if(m&&m.index>MAXP*.6)return c.slice(0,m.index+1).trim();const j=c.lastIndexOf(' ');return (j>0?c.slice(0,j):c).trim()}
+async function finishFill(it){
+  const fb=document.querySelector('.item[data-id="'+it.id+'"] .fillbar');if(!fb)return;
+  const w=getComputedStyle(fb).width;fb.style.animation='none';fb.style.width=w;void fb.offsetWidth;fb.style.transition='width .45s ease-out';fb.style.width='100%';
+  await new Promise(r=>setTimeout(r,600))}
 let items=[],sel=new Set(),busy=false,tm,rwOpen=null,view='img',rwItem={text:'',alt:{}},rwTa=null,rwUndo=null;
 let S={v:2,ign:false,real:false,noFreck:false,noPose:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
 const initAlt=()=>CATS.forEach(c=>{if(!S.alt[c[0]])S.alt[c[0]]={on:false,val:''}});initAlt();
@@ -326,7 +369,7 @@ function alterList(it){
   return l}
 function instruction(alts,it){
   const p=['You are mimikry, an expert reverse image-to-prompt analyst. Analyze the provided image and write a rich, cohesive, ready-to-use image generation prompt.'];
-  p.push(S.len==='detailed'?'Write an elaborate, richly detailed prompt of 1000 to 2000 characters, based closely on this specific image: the scene, each person, clothing and fabrics, colours, textures, micro-expressions, spatial depth, lighting ratios and exact positioning.':'Write a short, basic prompt (roughly 300 to 600 characters) that simply describes the scene, the people, their clothes, the colours, the mood and the style of the photo.');
+  p.push(S.len==='detailed'?'Write an elaborate, richly detailed prompt of 1000 to 1900 characters (never more than 2000 characters including spaces), based closely on this specific image: the scene, each person, clothing and fabrics, colours, textures, micro-expressions, spatial depth, lighting ratios and exact positioning.':'Write a short, basic prompt (roughly 300 to 600 characters) that simply describes the scene, the people, their clothes, the colours, the mood and the style of the photo.');
   if(S.mature)p.push(`MATURE & ANATOMICAL MODE (ACTIVE):
 - Use direct, literal, objective, and anatomically accurate terminology.
 - Do NOT use euphemisms, vague summaries, or softened phrases (never write "intimate interaction", "suggestive pose", "affectionate moment", or "exposed skin" when specific physical placement, body parts, contact, or actions are visible).
@@ -338,7 +381,7 @@ function instruction(alts,it){
   if(fl.length)p.push('POINTS OF FOCUS: for each point below, add one or two extra sentences about it, based on this photo, in addition to the rest of the prompt:\n'+fl.join('\n'));
   const al=alts?alterList(it):[];
   if(al.length)p.push('APPLY THESE CHANGES SEAMLESSLY (an entry written "current → new" means replace the current with the new; keep everything else from the photo):\n- '+al.join('\n- '));
-  if(alts&&it&&(it.prompt||'').trim().length>200)p.push('LENGTH (overrides the length guidance above): make this prompt about as long as the previous prompt for this photo, roughly '+it.prompt.trim().length+' characters, and do not make it shorter.');
+  if(alts&&it&&(it.prompt||'').trim().length>200)p.push('LENGTH (overrides the length guidance above): make this prompt about as long as the previous prompt for this photo, roughly '+it.prompt.trim().length+' characters, and do not make it shorter, but never exceed 2000 characters including spaces.');
   toggleLines().forEach(x=>p.push(x));
   p.push('Return ONLY the final prompt text without preamble, markdown headers, or bullet lists.');
   return p.join('\n\n')}
@@ -366,8 +409,8 @@ async function generateInner(T,alts){
   busy=true;renderGen();let ok=0;$('pw').hidden=false;$('pb').style.width='0';
   for(const [i,it] of T.entries()){
     $('pt').textContent='Generating '+(i+1)+' of '+T.length+'…';$('pc').textContent=i+' / '+T.length;
-    it.status='processing';it.error='';renderCards();
-    try{it.prompt=await gemini(it,instruction(alts,it));it.status='done';ok++}
+    it.status='processing';it.error='';it.t0=Date.now();renderCards();
+    try{it.prompt=capPrompt(await gemini(it,instruction(alts,it)));await finishFill(it);it.status='done';it.tf=Date.now();ok++}
     catch(e){if(e.message==='NO_KEY'){it.status='ready';openApi();break}it.status='error';it.error=e.message}
     renderCards();saveSoon();$('pb').style.width=Math.round((i+1)/T.length*100)+'%'}
   busy=false;renderGen();$('pw').hidden=true;
@@ -413,7 +456,7 @@ function buildRewrite(host,it){
     box.append(h,inp,nt);fl.append(box)})};
   CATS.forEach(([id,label])=>{const a=S.alt[id],c=el('button','chip'+(a.on?' on':''),label);c.onclick=()=>{a.on=!a.on;c.classList.toggle('on',a.on);draw();saveSoon()};ch.append(c)});
   draw();
-  const bar=el('div','row end'),rs=el('button','btn sm danger','Reset');
+  const bar=el('div','row end applybar'),rs=el('button','btn sm danger','Reset');
   rs.onclick=()=>{S.uniq=S.real=S.ign=S.noFreck=S.noPose=false;S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
   if(img){const re=el('button','btn','↻ Re-read photo with changes'),go=el('button','btn solid','Apply');
     const cp2=el('button','btn on','Copy prompt');cp2.onclick=()=>copy((rwTa&&rwTa.value)||it.prompt);re.onclick=()=>{closeRw();generate([it],true)};go.onclick=()=>rewriteItem(it,go);bar.append(re,cp2,go)}
@@ -448,11 +491,11 @@ let chat=[],chatBusy=false;
 const targetNo=()=>{const a=$('chatAbout').value;return a==='all'?(items.length===1?1:null):+a+1};
 function chatSys(it){
   const al=alterList().concat(toggleLines()),foc=S.hints.join(', '),L=items.slice(0,20).map((x,i)=>'#'+(i+1)+' '+x.name+': '+(x.prompt?x.prompt.slice(0,1500):'(no prompt yet)')).join('\n');
-  return 'You are the assistant inside mimikry, an app that turns photos into image-generation prompts. Help the user shape ideas, prompts and results: brainstorm, suggest variations, critique, and write improved prompts. Be concise and practical.\n\nSettings: length='+S.len+'; style='+(S.style==='manual'?S.styleVal:'auto')+'; ignore text in image='+(S.ign?'on':'off')+(foc?'; points of focus: '+foc:'')+(al.length?'\nCustomize choices:\n- '+al.join('\n- '):'')+'\n\nPhotos and their current prompts:\n'+(L||'(no photos yet)')+(it?'\n\nThe user is currently talking about photo #'+(items.indexOf(it)+1)+', which is attached.':'')+'\n\nWhen you propose a ready-to-use prompt for a photo, put it inside <prompt for="N">...</prompt> (N is the photo number), as one paragraph, and keep your comments outside the tags.'+(S.mature?'\n\nMature & Anatomical mode is ON: use direct, literal, explicit terminology for bodies, poses and actions, without euphemisms. Never write sexual content about anyone who appears to be under 18.':'')}
+  return 'You are the assistant inside mimikry, an app that turns photos into image-generation prompts. Help the user shape ideas, prompts and results: brainstorm, suggest variations, critique, and write improved prompts. Be concise and practical.\n\nSettings: length='+S.len+'; style='+(S.style==='manual'?S.styleVal:'auto')+'; ignore text in image='+(S.ign?'on':'off')+(foc?'; points of focus: '+foc:'')+(al.length?'\nCustomize choices:\n- '+al.join('\n- '):'')+'\n\nPhotos and their current prompts:\n'+(L||'(no photos yet)')+(it?'\n\nThe user is currently talking about photo #'+(items.indexOf(it)+1)+', which is attached.':'')+'\n\nWhen you propose a ready-to-use prompt for a photo, put it inside <prompt for="N">...</prompt> (N is the photo number), as one paragraph under 2000 characters including spaces, and keep your comments outside the tags.'+(S.mature?'\n\nMature & Anatomical mode is ON: use direct, literal, explicit terminology for bodies, poses and actions, without euphemisms. Never write sexual content about anyone who appears to be under 18.':'')}
 function pbox(t,no){
   const b=el('div','pbox'),p=el('div',null,t),r=el('div','row end'),cp=el('button','btn sm','Copy');p.style.whiteSpace='pre-wrap';cp.onclick=()=>copy(t);r.append(cp);
   if(no&&items[no-1]){const u=el('button','btn sm solid','Use this for #'+no);
-    u.onclick=()=>{const it=items[no-1],old=it.prompt;it.prev=old;it.prompt=t;renderCards();saveSoon();undoToast('Prompt updated for #'+no+'.',()=>{it.prompt=old;renderCards();saveSoon()})};r.append(u)}
+    u.onclick=()=>{const it=items[no-1],old=it.prompt;it.prev=old;it.prompt=capPrompt(t);renderCards();saveSoon();undoToast('Prompt updated for #'+no+'.',()=>{it.prompt=old;renderCards();saveSoon()})};r.append(u)}
   b.append(p,r);return b}
 function renderChat(){
   const L=$('chatLog');L.innerHTML='';
@@ -476,23 +519,23 @@ async function sendChat(){
     chat.push({role:'model',text:await gemini({chat:c},chatSys(it))})}
   catch(e){chat.push({role:'model',text:'⚠ '+e.message})}
   chatBusy=false;renderChat()}
-const rewriteIns=(t,it)=>{const al=alterList(it).concat(toggleLines());return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish the wording and keep the same length.\n\n')+'LENGTH: Keep the rewritten prompt about as long as the original, roughly '+t.length+' characters and never shorter than about '+Math.round(t.length*.9)+'. Keep every detail that is not being changed, write any new details at the same level of detail as the rest, and return the complete prompt, not a summary.'+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
+const rewriteIns=(t,it)=>{const al=alterList(it).concat(toggleLines());return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish the wording and keep the same length.\n\n')+'LENGTH: Keep the rewritten prompt about as long as the original, roughly '+t.length+' characters and never shorter than about '+Math.round(t.length*.9)+'. Keep every detail that is not being changed, write any new details at the same level of detail as the rest, and return the complete prompt, not a summary. Never exceed 2000 characters including spaces.'+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
 function setView(v){view=v;document.body.className='v-'+v;[['tImg','img'],['tRw','rw'],['tGen','gen']].forEach(([id,k])=>$(id).classList.toggle('on',k===v));renderDrawer()}
 async function rewriteItem(it,btn){
   const t=((rwTa&&rwTa.value)||it.prompt||'').trim();if(!t)return toast('No prompt to rewrite yet.','error');
   if(!ls.get(KEY)){openApi();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Rewriting…';
-  try{it.prev=it.prompt;it.prompt=await gemini({},rewriteIns(t,it));if(rwTa){rwTa.value=it.prompt;rwTa.dispatchEvent(new Event('input'))}if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
+  try{it.prev=it.prompt;it.prompt=capPrompt(await gemini({},rewriteIns(t,it)));if(rwTa){rwTa.value=it.prompt;rwTa.dispatchEvent(new Event('input'))}if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
   catch(e){toast(e.message,'error')}
   btn.disabled=false;btn.textContent=old}
 async function rewrite(){
   const t=$('rwIn').value.trim();if(!t)return toast('Paste a prompt first.','error');if(!ls.get(KEY)){openApi();return}
   const b=$('rwGo');b.disabled=true;b.textContent='Rewriting…';
-  try{$('rwOut').value=await gemini({},rewriteIns(t,rwItem))}catch(e){toast(e.message,'error')}
+  try{$('rwOut').value=capPrompt(await gemini({},rewriteIns(t,rwItem)))}catch(e){toast(e.message,'error')}
   b.disabled=false;b.textContent='Rewrite prompt'}
 function openRw(it){
   $('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;
-  const b=$('rwBody'),hd=el('div','row between'),ta=el('textarea'),u=el('button','btn sm','↶ Undo last rewrite'),host=el('div');
+  const b=$('rwBody'),hd=el('div','row between'),ta=el('textarea'),u=el('button','btn sm','↶ Undo last rewrite'),host=el('div','col');
   b.innerHTML='';ta.rows=7;ta.value=it.prompt;const fitP=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,Math.round(innerHeight*.5))+'px'};ta.oninput=()=>{it.prompt=ta.value;saveSoon();fitP()};rwTa=ta;setTimeout(fitP,50);
   u.hidden=!it.prev;rwUndo=u;u.onclick=()=>{const c=it.prompt;it.prompt=it.prev;it.prev=c;ta.value=it.prompt;renderCards();saveSoon()};
   hd.append(el('div','h2','Current prompt'),u);b.append(hd,ta,host);buildRewrite(host,it);$('rwModal').classList.add('open')}
@@ -505,16 +548,18 @@ function copy(t){
 function renderCards(){
   const box=$('cards');$('cnt').textContent=items.length+' / '+MAX+' Images';box.hidden=!items.length;box.innerHTML='';
   items.forEach((it,i)=>{
-    const on=sel.has(it.id),card=el('article','item'+(on?' sel':'')+(it.status==='processing'?' proc':''));
+    const on=sel.has(it.id),card=el('article','item'+(on?' sel':'')+(it.status==='processing'?' proc':'')+(it.status==='done'?' ok':'')+(it.status==='error'?' bad':''));card.dataset.id=it.id;
+    if(it.status==='processing'){const fb=el('div','fillbar');fb.style.animationDelay='-'+((Date.now()-(it.t0||Date.now()))/1000).toFixed(2)+'s';card.append(fb)}
+    else if(it.tf&&Date.now()-it.tf<900){const fb=el('div','fillbar flash');fb.style.animationDelay='-'+((Date.now()-it.tf)/1000).toFixed(2)+'s';card.append(fb)}
     const th=el('div','thumb'),im=el('img'),cb=el('input','cb');im.src=it.url;im.alt=it.name;cb.type='checkbox';cb.checked=on;cb.title='Select';th.title='Click for full size';
     cb.onclick=e=>e.stopPropagation();
     cb.onchange=()=>{cb.checked?sel.add(it.id):sel.delete(it.id);card.classList.toggle('sel',cb.checked);renderBar()};
     th.onclick=()=>{$('lbImg').src=it.url;$('lbCap').textContent=it.name+' · '+it.dims+' · '+it.size;$('lb').classList.add('open')};
     th.append(im,cb);
     const r=el('div','grow'),head=el('div','row between');
-    const lf=el('div','row');lf.style.cssText='flex-wrap:nowrap;min-width:0';lf.append(el('span','numb','#'+(i+1)),el('span','nm',it.name));head.append(lf,el('span','badge '+it.status,{ready:'Pending',processing:'Analyzing…',done:'Ready',error:'Error'}[it.status]));r.append(head);
+    const lf=el('div','row');lf.style.cssText='flex-wrap:nowrap;min-width:0';lf.append(el('span','numb','#'+(i+1)),el('span','nm',it.name));const cn=el('span','cnt'),cntTxt=()=>{const n=(it.prompt||'').length;cn.textContent=n?n.toLocaleString('en')+' / 2000':'';cn.classList.toggle('over',n>2000)};cntTxt();const rg=el('div','row');rg.style.flexWrap='nowrap';rg.append(cn,el('span','badge '+it.status,{ready:'Pending',processing:'Analyzing…',done:'Ready',error:'Error'}[it.status]));head.append(lf,rg);r.append(head);
     if(it.status==='error'&&it.error)r.append(el('div','err',it.error));
-    const ta=el('textarea');ta.rows=5;ta.value=it.prompt;ta.placeholder='Generated prompt will appear here…';const fitTa=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'};ta.oninput=()=>{it.prompt=ta.value;saveSoon();if(full.has(it.id))fitTa()};if(full.has(it.id))setTimeout(fitTa,0);
+    const ta=el('textarea');ta.rows=5;ta.value=it.prompt;ta.placeholder='Generated prompt will appear here…';const fitTa=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'};ta.oninput=()=>{it.prompt=ta.value;saveSoon();cntTxt();if(full.has(it.id))fitTa()};if(full.has(it.id))setTimeout(fitTa,0);
     const act=el('div','row end'),rm=el('button','btn icon danger','✕'),cp=el('button','btn primary','Copy prompt');
     rm.title='Remove image';
     rm.onclick=()=>{const at=items.indexOf(it);if(rwOpen===it.id){rwOpen=null;renderDrawer()}items=items.filter(x=>x!==it);sel.delete(it.id);renderCards();renderBar();saveSoon();
@@ -525,7 +570,7 @@ function renderCards(){
       vf.onclick=()=>{if(full.has(it.id)){full.delete(it.id);ta.style.height='';vf.textContent='View full prompt'}else{full.add(it.id);fitTa();vf.textContent='Show less'}};act.append(ga,vf,cp)}else act.append(ga,cp);r.append(ta,act);
     if(rwOpen===it.id){const hz=el('div','rwbox');buildRewrite(hz,it);r.append(hz)}
     card.append(th,r);box.append(card)})}
-function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.innerHTML=busy?'Working…':n?'Generate<small>'+n+' prompt'+(n===1?'':'s')+'</small>':'Generate<small>prompts</small>'}
+function renderGen(){const b=$('gen'),n=sel.size||items.length;b.disabled=busy||!n;b.textContent=busy?'Working…':n?'Generate '+n+' Prompt'+(n===1?'':'s'):'Generate Prompts'}
 function renderBar(){
   const n=items.length;$('sel').hidden=!n;$('drop').classList.toggle('compact',n>0);
   $('dropT').textContent=n?'Add more images (drop, paste or click)':'Drop images here, paste, or click to browse';
