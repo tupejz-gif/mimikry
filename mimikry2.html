@@ -257,6 +257,12 @@ div.tl{margin:8px 0 0}
   <small style="color:var(--mut)">Each site uses its own free credits and content rules. Paste the prompt there.</small>
 </div></div>
 
+<div class="modal" id="copyModal"><div class="dlg rwdlg">
+  <div class="row between"><b style="font-size:15px">Copy prompt</b><button class="btn sm" id="cmX">✕</button></div>
+  <small style="color:var(--mut)">Your browser blocked automatic copying. The text below is selected: tap Copy in the pop-up menu, or touch and hold the text and choose Copy.</small>
+  <textarea id="cmText" rows="10" readonly></textarea>
+</div></div>
+
 <div class="modal" id="lb"><button class="btn" id="lbX" style="position:fixed;top:16px;right:16px">✕</button><img id="lbImg" alt="Preview"><span id="lbCap"></span></div>
 <div id="toasts"></div>
 
@@ -267,9 +273,14 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const EMBEDDED_KEY='';
 const MAX=20,CONC=2,KEY='mimikry_gemini_api_key',MKEY='mimikry_gemini_model',DEF='gemini-3.5-flash-lite';
 const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash'];
-const STYLES=['Smartphone','Professional camera','Studio photo','Webcam quality'];
-const STYLE_LINE={'Smartphone':'a casual smartphone or selfie-style photo','Professional camera':'a photo taken with a professional camera, with sharp detail and natural depth of field','Studio photo':'a studio photo with controlled, even lighting and a clean backdrop','Webcam quality':'the usual low-resolution webcam image quality: soft, slightly grainy and flat'};
-const ADD={real:['Real Photo','Make the prompt read as an authentic, real photograph: natural skin texture, true-to-life lighting and colour, and no CGI, illustration or over-polished look.'],uniq:['Unique Face','Give the subject a unique, distinctive, non-generic face with authentic natural features.']};
+const STYLES=['Smartphone','Professional camera','Studio photo','Webcam quality','Medium Format Film'];
+const STYLE_LINE={'Smartphone':'a casual smartphone or selfie-style photo','Professional camera':'a photo taken with a professional camera, with sharp detail and natural depth of field','Studio photo':'a studio photo with controlled, even lighting and a clean backdrop','Webcam quality':'the usual low-resolution webcam image quality: soft, slightly grainy and flat','Medium Format Film':'a portrait shot on medium format film with a Mamiya RZ67, with a shallow depth of field, a filmic look and beautiful bokeh'};
+const ADD={real:['Real Photo','Make the prompt read as an authentic, real photograph: natural skin texture, true-to-life lighting and colour, and no CGI, illustration or over-polished look.'],uniq:['Unique Face','Give the subject a unique, distinctive, non-generic face with authentic natural features.'],
+bokeh:['Bokeh','Include a sentence about beautiful, soft bokeh: a smooth out-of-focus background and highlights with a shallow depth of field.'],
+fabrics:['Detailed fabrics','Describe the fabrics in extra detail: material, weave or knit, texture, drape, folds, sheen and how the fabric catches the light.'],
+chiaro:['Chiaroscuro','Describe the lighting as chiaroscuro: strong contrast between light and deep shadow, dramatic directional light and sculpted shapes.'],
+lowlight:['Lowlight','Describe the scene as a low-light photograph: dim ambient light, deep shadows, a soft glow from the available light sources and subtle grain.'],
+webcam:['Webcam quality','Add a sentence saying the image has the usual low-resolution webcam quality (soft, slightly grainy and flat), without describing any camera sensor and without making the people or the scene look less real or less detailed.']};
 const IGN={ign:['Text','text, lettering, logos, captions, watermarks and interface elements (for example writing on clothing, signs, or the text and borders around a screenshot)'],noFreck:['Freckles','freckles'],noPose:['Pose','the pose, body position and action of the people']};
 const toggleLines=()=>{const a=Object.keys(ADD).filter(k=>S[k]).map(k=>ADD[k][1]),g=Object.keys(IGN).filter(k=>S[k]).map(k=>IGN[k][1]);return a.concat(g.length?['LEAVE OUT (do not mention, quote or describe): '+g.join('; ')+'. Describe only the rest of the photograph.']:[])};
 const FOCUS={
@@ -376,7 +387,7 @@ function instruction(alts,it){
 - Describe exact body positioning, limb placement, points of physical contact, facial expressions, and visible anatomy plainly and clinically as an objective visual caption.
 - Describe poses and actions exactly as they appear, including kissing, one person sitting on or straddling another, and any sexual or intimate position or act, in plain direct words, without softening or leaving anything out.
 - If anyone in the photo appears to be under 18, do not describe the image at all; reply only with: Cannot describe: a person may be a minor.`);
-  p.push(S.style==='manual'?'IMAGE STYLE: Add one simple sentence saying the image looks like '+STYLE_LINE[S.styleVal]+'. Do not describe camera hardware, sensors or lens specifications.'+(S.styleVal==='Webcam quality'?' Do not make the people or the scene look less real or less detailed; only mention the usual webcam image quality.':''):'IMAGE STYLE: Automatically detect and accurately describe the visual medium and photographic/artistic style.');
+  p.push(S.style==='manual'?'IMAGE STYLE: Add one simple sentence saying the image looks like '+STYLE_LINE[S.styleVal]+'.'+(S.styleVal==='Medium Format Film'?'':' Do not describe camera hardware, sensors or lens specifications.')+(S.styleVal==='Webcam quality'?' Do not make the people or the scene look less real or less detailed; only mention the usual webcam image quality.':''):'IMAGE STYLE: Automatically detect and accurately describe the visual medium and photographic/artistic style.');
   const fl=S.hints.filter(h=>FOCUS[h]).map(h=>'- '+h+': '+FOCUS[h]);if(S.focusText.trim())fl.push('- '+S.focusText.trim());
   if(fl.length)p.push('POINTS OF FOCUS: for each point below, add one or two extra sentences about it, based on this photo, in addition to the rest of the prompt:\n'+fl.join('\n'));
   const al=alts?alterList(it):[];
@@ -457,7 +468,7 @@ function buildRewrite(host,it){
   CATS.forEach(([id,label])=>{const a=S.alt[id],c=el('button','chip'+(a.on?' on':''),label);c.onclick=()=>{a.on=!a.on;c.classList.toggle('on',a.on);draw();saveSoon()};ch.append(c)});
   draw();
   const bar=el('div','row end applybar'),rs=el('button','btn sm danger','Reset');
-  rs.onclick=()=>{S.uniq=S.real=S.ign=S.noFreck=S.noPose=false;S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
+  rs.onclick=()=>{Object.keys(ADD).concat(Object.keys(IGN)).forEach(k=>S[k]=false);S.addText='';S.alt={};initAlt();items.forEach(i=>delete i.alt);rwItem.alt={};saveSoon();renderDrawer();if(img)buildRewrite(host,it);toast('Customizations reset.')};bar.append(rs);
   if(img){const re=el('button','btn','↻ Re-read photo with changes'),go=el('button','btn solid','Apply');
     const cp2=el('button','btn on','Copy prompt');cp2.onclick=()=>copy((rwTa&&rwTa.value)||it.prompt);re.onclick=()=>{closeRw();generate([it],true)};go.onclick=()=>rewriteItem(it,go);bar.append(re,cp2,go)}
   else if(view!=='rw'){const aa=el('button','btn solid','Apply to All and Generate'),as=el('button','btn solid applySel','Apply to Selected and Generate');as.disabled=!sel.size;as.title='Tick one or more photos first';aa.onclick=()=>generate([...items],true);as.onclick=()=>generate(items.filter(i=>sel.has(i.id)),true);bar.append(aa,as)}
@@ -541,10 +552,13 @@ function openRw(it){
   hd.append(el('div','h2','Current prompt'),u);b.append(hd,ta,host);buildRewrite(host,it);$('rwModal').classList.add('open')}
 function closeRw(){$('rwModal').classList.remove('open')}
 function copy(t){
-  if(!t.trim())return toast('Nothing to copy yet.');
-  const fallback=()=>{const a=el('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.append(a);a.select();
-    try{document.execCommand('copy');toast('Prompt copied.','success')}catch{toast('Copy failed. Select the text and copy manually.','error')}a.remove()};
-  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>toast('Prompt copied.','success'),fallback):fallback()}
+  t=String(t||'');if(!t.trim())return toast('Nothing to copy yet.');
+  let done=false;
+  try{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.setAttribute('aria-hidden','true');a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';document.body.append(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);done=document.execCommand('copy');a.remove()}catch{}
+  const ok=()=>toast('Prompt copied.','success');
+  if(done)return ok();
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>manualCopy(t));else manualCopy(t)}
+function manualCopy(t){const a=$('cmText');a.value=t;$('copyModal').classList.add('open');a.focus();a.select();a.setSelectionRange(0,t.length)}
 function renderCards(){
   const box=$('cards');$('cnt').textContent=items.length+' / '+MAX+' Images';box.hidden=!items.length;box.innerHTML='';
   items.forEach((it,i)=>{
@@ -582,7 +596,7 @@ function renderSum(){
   const b=$('optSum');if(!b)return;b.innerHTML='';const add=(t,h)=>b.append(el('span','badge'+(h?' on':''),t));
   
   const f=S.hints.length+(S.focusText.trim()?1:0);if(f)add('Focus: '+f,true);
-  const a=alterList().length+[S.real,S.uniq,S.ign,S.noFreck,S.noPose].filter(Boolean).length;if(a)add(a+' alteration'+(a===1?'':'s'),true)}
+  const a=alterList().length+Object.keys(ADD).concat(Object.keys(IGN)).filter(k=>S[k]).length;if(a)add(a+' alteration'+(a===1?'':'s'),true)}
 function deleteAll(){if(!items.length)return;const old=items;items=[];sel.clear();rwOpen=null;full.clear();wipe();renderCards();renderBar();undoToast('All '+old.length+' images deleted.',()=>{items=old;renderCards();renderBar();saveSoon()})}
 function undoToast(m,fn){const e=el('div','toast',m),b=el('button','btn sm','Undo');b.onclick=()=>{fn();e.remove()};e.append(b);$('toasts').append(e);setTimeout(()=>e.remove(),6000)}
 function renderAll(){renderControls();renderChips();renderDrawer();renderCards();renderBar();renderKey()}
@@ -624,7 +638,7 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  $('lbX').onclick=closeLb;$('cmX').onclick=()=>$('copyModal').classList.remove('open');$('copyModal').onclick=e=>{if(e.target.id==='copyModal')$('copyModal').classList.remove('open')};$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk();$('chat').hidden=true}})}
 
 (async function init(){
