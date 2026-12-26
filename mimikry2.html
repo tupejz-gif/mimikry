@@ -161,6 +161,7 @@ header,body::before{background:#1b1d29}
 #altSec .btn.danger:hover{color:#fe0c01;border-color:#fe0c01}
 #altSec .cat{background:#e6e6cc}
 #altSec .btn.solid:disabled{background:rgba(5,5,5,.08);color:#8a8a78}
+body.v-rw #drawer>.sec:not(:first-child){display:none}
 </style>
 </head>
 <body>
@@ -181,8 +182,10 @@ header,body::before{background:#1b1d29}
   </section>
 
   <section class="panel" id="rwA">
-    <div class="h2">Paste a prompt</div>
-    <textarea id="rwIn" rows="6" placeholder="Paste your prompt here, choose what to change in Customize below, then tap Rewrite prompt." style="margin-top:8px"></textarea>
+    <div class="h2">Original prompt</div>
+    <textarea id="rwIn" rows="7" placeholder="Paste the prompt you want to change." style="margin-top:8px"></textarea>
+    <div class="h2" style="margin-top:14px">What do you want to change?</div>
+    <textarea id="rwChg" rows="3" placeholder="For example: make her stand by the window, change the dress to red silk, make the light warmer…" style="margin-top:8px"></textarea>
   </section>
 
   <section class="panel" id="altSec">
@@ -203,7 +206,7 @@ header,body::before{background:#1b1d29}
     <div class="row end"><button class="btn solid" id="rwGo">Rewrite prompt</button></div>
     <div class="h2" style="margin-top:12px">Rewritten prompt</div>
     <textarea id="rwOut" rows="8" placeholder="The rewritten prompt appears here." style="margin-top:8px"></textarea>
-    <div class="row end" style="margin-top:10px"><button class="btn primary" id="rwCopy">Copy prompt</button></div>
+    <div class="row" style="margin-top:10px"><small id="rwCnt" class="cnt"></small><button class="btn primary" id="rwCopy" style="margin-left:auto">Copy prompt</button></div>
   </section>
 
   <section class="panel" id="genView">
@@ -535,7 +538,7 @@ async function sendChat(){
   catch(e){chat.push({role:'model',text:'⚠ '+e.message})}
   chatBusy=false;renderChat()}
 const rewriteIns=(t,it)=>{const al=alterList(it).concat(toggleLines());return 'You are a prompt editor. Rewrite the image-generation prompt below so it applies the requested changes, and keep everything else the same.\n\nPROMPT:\n"""'+t+'"""\n\n'+(al.length?'CHANGES TO APPLY (an entry written "current → new" means replace the current with the new):\n- '+al.join('\n- ')+'\n\n':'No specific changes were chosen, so only polish the wording and keep the same length.\n\n')+'LENGTH: Keep the rewritten prompt about as long as the original, roughly '+t.length+' characters and never shorter than about '+Math.round(t.length*.9)+'. Keep every detail that is not being changed, write any new details at the same level of detail as the rest, and return the complete prompt, not a summary. Never exceed 2000 characters including spaces.'+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details already in the prompt.':'')+'\n\nReturn ONLY the rewritten prompt text, without preamble, markdown or bullet lists.'};
-function setView(v){view=v;document.body.className='v-'+v;[['tImg','img'],['tRw','rw'],['tGen','gen']].forEach(([id,k])=>$(id).classList.toggle('on',k===v));renderDrawer()}
+function setView(v){view=v;document.body.className='v-'+v;[['tImg','img'],['tRw','rw'],['tGen','gen']].forEach(([id,k])=>$(id).classList.toggle('on',k===v));if(v==='rw')S.open=true;renderDrawer()}
 async function rewriteItem(it,btn){
   const t=((rwTa&&rwTa.value)||it.prompt||'').trim();if(!t)return toast('No prompt to rewrite yet.','error');
   if(!ls.get(KEY)){openApi();return}
@@ -543,10 +546,17 @@ async function rewriteItem(it,btn){
   try{it.prev=it.prompt;it.prompt=capPrompt(await gemini({},rewriteIns(t,it)));if(rwTa){rwTa.value=it.prompt;rwTa.dispatchEvent(new Event('input'))}if(rwUndo)rwUndo.hidden=false;renderCards();saveSoon();toast('Prompt rewritten.','success')}
   catch(e){toast(e.message,'error')}
   btn.disabled=false;btn.textContent=old}
+const rewriteTabIns=(t,c)=>{
+  const len=S.len==='detailed'?'LENGTH: Keep the full level of detail: about as long as the original prompt, roughly '+t.length+' characters and never shorter than about '+Math.round(t.length*.9)+', but never more than 2000 characters including spaces.':'LENGTH: Write a short, basic version of the revised prompt, roughly 300 to 600 characters, covering the scene, the people, their clothes, the colours, the mood and the photo style.';
+  const st=S.style==='manual'?'\nSTYLE: Make sure the prompt includes one simple sentence saying the image looks like '+STYLE_LINE[S.styleVal]+'.'+(S.styleVal==='Medium Format Film'?'':' Do not describe camera hardware, sensors or lens specifications.'):'';
+  return 'You are a prompt editor. Read the image-generation prompt below and apply the changes the user asks for. Make the amendments logically: update every part of the prompt that a change affects so the whole prompt stays consistent (for example a new pose also changes the body position, framing and any related action; new clothes also change fabrics and colours), and keep everything else as it is. Do not mention the original prompt or the changes.\n\nPROMPT:\n"""'+t+'"""\n\nCHANGES REQUESTED:\n'+c+'\n\n'+len+st+(S.mature?'\n\nMATURE & ANATOMICAL MODE: keep direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details, and write any changed poses or actions in the same plain direct words. If the prompt or the requested changes describe anyone under 18 in a sexual or intimate way, do not write it; reply only with: Cannot rewrite: a person may be a minor.':'')+'\n\nReturn ONLY the new prompt text, without preamble, markdown or bullet lists.'};
+const rwCount=()=>{const n=$('rwOut').value.length;$('rwCnt').textContent=n?n.toLocaleString('en')+' / 2000':''};
 async function rewrite(){
-  const t=$('rwIn').value.trim();if(!t)return toast('Paste a prompt first.','error');if(!ls.get(KEY)){openApi();return}
+  const t=$('rwIn').value.trim(),c=$('rwChg').value.trim();
+  if(!t)return toast('Paste the original prompt first.','error');if(!c)return toast('Type what you want to change.','error');
+  if(!ls.get(KEY)){openApi();return}
   const b=$('rwGo');b.disabled=true;b.textContent='Rewriting…';
-  try{$('rwOut').value=capPrompt(await gemini({},rewriteIns(t,rwItem)))}catch(e){toast(e.message,'error')}
+  try{$('rwOut').value=capPrompt(await gemini({},rewriteTabIns(t,c)));rwCount()}catch(e){toast(e.message,'error')}
   b.disabled=false;b.textContent='Rewrite prompt'}
 function openRw(it){
   $('rwTitle').textContent='Photo #'+(items.indexOf(it)+1)+' · '+it.name;
@@ -642,7 +652,7 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('cmX').onclick=()=>$('copyModal').classList.remove('open');$('copyModal').onclick=e=>{if(e.target.id==='copyModal')$('copyModal').classList.remove('open')};$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  $('lbX').onclick=closeLb;$('cmX').onclick=()=>$('copyModal').classList.remove('open');$('copyModal').onclick=e=>{if(e.target.id==='copyModal')$('copyModal').classList.remove('open')};$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwOut').oninput=rwCount;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk();$('chat').hidden=true}})}
 
 (async function init(){
