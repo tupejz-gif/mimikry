@@ -386,6 +386,7 @@ const IGN={ign:['Text','text, lettering, logos, captions, watermarks and interfa
 const toggleLines=()=>{const a=Object.keys(ADD).filter(k=>S[k]).map(k=>ADD[k][1]),g=Object.keys(IGN).filter(k=>S[k]).map(k=>IGN[k][1]);return a.concat(g.length?['LEAVE OUT (do not mention, quote or describe): '+g.join('; ')+'. Describe only the rest of the photograph.']:[])};
 const FOCUS={
 'Body / Bodies':'describe each body in detail: shape, build, proportions, and the apparent ethnicity or nationality where it can be judged from the photo',
+'Nationality':'based on her looks alone, suggest where she might be from: name a specific country, region or part of the world (for example Scandinavian, Northern Italian, Korean, Lebanese, West African or Andean), never just a broad label like Caucasian, Asian or African; word it as an impression of her appearance ("features that suggest...") rather than as a fact, and mention the facial structure, skin tone and hair traits that lead to that impression',
 'Unique face':'capture the distinctive facial features: face shape, eyes, brows, nose, lips, jawline, cheekbones, freckles, moles and any asymmetry',
 'Skin':'describe skin colour and undertone, texture, pores, quality, sheen, blemishes and tan lines',
 'Facial expression':'describe the expression, mouth, brow, gaze direction and the emotion conveyed',
