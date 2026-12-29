@@ -288,19 +288,35 @@ header,body::before{background:#FCFAF6}header{border-bottom:1px solid #DBDAD4}#d
   </section>
 
   <section class="panel" id="vidA">
-    <div class="h2">What should the video be about?</div>
+    <div style="margin-bottom:12px"><div class="seg"><button id="vModeNew" class="on">New video prompt</button><button id="vModeEdit">Edit a video prompt</button><button id="vModeClip">From a video clip</button></div></div>
+    <div id="vNewBox"><div class="h2">What should the video be about?</div>
     <textarea id="vidIdea" rows="4" placeholder="For example: a woman in a cosy room takes off her glasses, looks straight at the camera, then plays with her hair." style="margin-top:8px"></textarea>
     <div class="h2" style="margin-top:14px">Reference image (optional)</div>
-    <textarea id="vidRef" rows="2" placeholder="Briefly describe the image you will use as a reference, e.g. woman with a dark bob and glasses, warm bedroom, soft evening light." style="margin-top:8px"></textarea>
+    <textarea id="vidRef" rows="2" placeholder="Briefly describe the image you will use as a reference, e.g. woman with a dark bob and glasses, warm bedroom, soft evening light." style="margin-top:8px"></textarea></div>
+    <div id="vClipBox" hidden>
+      <label class="drop compact" id="vidDrop"><input type="file" id="vidFile" accept="video/*" hidden><span class="plus">▶</span><span><b>Add a video clip</b><small>Tap to choose from Photos or Files. Short clips work best, up to about 60 seconds.</small></span></label>
+      <div id="vidPrev" hidden><video id="vidEl" controls playsinline muted preload="metadata" style="width:100%;max-height:260px;border-radius:12px;background:#000;margin-top:10px"></video><small id="vidInfo" style="color:var(--mut);display:block;margin-top:6px"></small></div>
+      <div class="h2" style="margin-top:14px">Anything to keep in mind? (optional)</div>
+      <textarea id="vidClipNote" rows="2" placeholder="For example: focus on the camera movement, ignore the music, call the subject just the woman." style="margin-top:8px"></textarea>
+    </div>
+    <div id="vEditBox" hidden>
+      <div class="h2">Existing video prompt</div>
+      <textarea id="vidExisting" rows="7" placeholder="Paste the video prompt you want to change." style="margin-top:8px"></textarea>
+      <div class="h2" style="margin-top:14px">What do you want to change?</div>
+      <textarea id="vidChg" rows="3" placeholder="For example: make it slower, add a smile at the end, switch to handheld, change the dress to red…" style="margin-top:8px"></textarea>
+    </div>
     <div class="row" style="margin-top:14px"><span class="tl">Content</span><div class="seg"><button id="vNormal" class="on">Normal</button><button id="vMature">Mature</button></div>
-      <span class="tl" style="margin-left:10px">Clip length</span><select id="vidLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
-    <div class="row" style="margin-top:12px"><button class="chip" id="vBeats">Write it in beats (timed steps)</button><small style="color:var(--mut)">Off: one flowing description with no timestamps.</small></div>
-    <div class="h2" style="margin-top:14px">Camera and motion</div>
+      <span class="tl" id="vLenL" style="margin-left:10px">Clip length</span><select id="vidLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
+    <div class="row" style="margin-top:12px"><button class="chip" id="vBeats">Write it in beats (timed steps)</button><small id="vBeatsHint" style="color:var(--mut)">Off: one flowing description with no timestamps.</small></div>
+    <div class="h2" id="vCamH" style="margin-top:14px">Camera and motion</div>
     <div class="row" id="vidCams" style="margin-top:8px"></div>
     <div class="row end" style="margin-top:14px"><button class="btn solid" id="vidGo">Write video prompt</button></div>
     <div class="h2" style="margin-top:14px">Video prompt</div>
     <textarea id="vidOut" rows="12" placeholder="Your video prompt appears here." style="margin-top:8px"></textarea>
-    <div class="row" style="margin-top:10px"><small id="vidCnt" class="cnt"></small><button class="btn primary" id="vidCopy" style="margin-left:auto">Copy prompt</button></div>
+    <div class="row" style="margin-top:10px"><small id="vidCnt" class="cnt"></small><span class="row" style="margin-left:auto;flex-wrap:nowrap"><button class="btn ghost" id="vidUndo" hidden>↶ Undo rewrite</button><button class="btn primary" id="vidCopy">Copy prompt</button></span></div>
+    <div class="h2" style="margin-top:14px">Change something?</div>
+    <textarea id="vidNote" rows="2" placeholder="Write what you want changed and the prompt will be rewritten, e.g. slower movement, end with a smile, switch to handheld." style="margin-top:8px"></textarea>
+    <div class="row end" style="margin-top:10px"><button class="btn solid" id="vidRefine">Rewrite with this note</button></div>
   </section>
 
   <section class="panel" id="genView">
@@ -423,7 +439,7 @@ async function finishFill(it){
   const w=getComputedStyle(fb).width;fb.style.animation='none';fb.style.width=w;void fb.offsetWidth;fb.style.transition='width .45s ease-out';fb.style.width='100%';
   await new Promise(r=>setTimeout(r,600))}
 let items=[],sel=new Set(),busy=false,tm,rwOpen=null,view='img',rwItem={text:'',alt:{}},rwTa=null,rwUndo=null;
-let S={v:2,vmature:false,vbeats:false,vlen:5,vcam:[],ign:false,real:false,noFreck:false,noPose:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
+let S={v:2,vmature:false,vbeats:false,vlen:5,vcam:[],vmode:'new',ign:false,real:false,noFreck:false,noPose:false,len:'detailed',mature:true,style:'auto',styleVal:'Smartphone',hints:[],focusText:'',open:false,uniq:false,addText:'',alt:{}};
 const initAlt=()=>CATS.forEach(c=>{if(!S.alt[c[0]])S.alt[c[0]]={on:false,val:''}});initAlt();
 
 const ls={get:k=>{let v='';try{v=(localStorage.getItem(k)||'').trim()}catch{}return v||(k===KEY?EMBEDDED_KEY.trim():'')},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
@@ -500,7 +516,7 @@ function instruction(alts,it){
   return p.join('\n\n')}
 async function gemini(it,ins,safety='BLOCK_NONE',n=0){
   const key=ls.get(KEY);if(!key)throw new Error('NO_KEY');
-  const body={contents:[{parts:[{text:ins},...(it.url?[{inline_data:{mime_type:it.mime,data:it.url.split(',')[1]}}]:[])]}],generationConfig:{temperature:.7,maxOutputTokens:S.len==='detailed'?3072:2048}};
+  const body={contents:[{parts:[{text:ins},...(it.url?[{inline_data:{mime_type:it.mime,data:it.url.split(',')[1]}}]:[]),...(it.parts||[])]}],generationConfig:{temperature:.7,maxOutputTokens:S.len==='detailed'?3072:2048}};
   if(it.chat){body.contents=it.chat;body.systemInstruction={parts:[{text:ins}]}}
   if(S.mature||it.mature)body.safetySettings=['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c=>({category:'HARM_CATEGORY_'+c,threshold:safety}));
   const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model())+':generateContent';
@@ -643,7 +659,12 @@ async function rewriteItem(it,btn){
   btn.disabled=false;btn.textContent=old}
 const VCAM=[['Static camera','The camera stays completely static, locked off on a tripod.'],['Still frame','The framing stays fixed like a still frame, with only the subject moving.'],['Handheld','The shot is handheld, with a natural, organic feel.'],['Realistic slight camera shake','Add realistic, slight camera shake as if held by hand, never exaggerated.'],['Slow push-in','The camera makes a very slow, smooth push-in.'],['Slow pan','The camera makes a slow, smooth pan.'],['No zooming','No zooming at any point.'],['No cuts','One continuous take: no cuts, no scene changes, no transitions.'],['Shallow depth of field','Shallow depth of field with a softly blurred background.'],['Natural micro-movements','Include natural micro-movements: breathing, blinking, small shifts of weight and subtle changes of expression.'],['Stable identity and background','Keep the face, hair, clothing and background perfectly consistent from the first frame to the last, with no morphing, flickering or warping.'],['Eye contact with camera','The subject looks directly into the camera when it fits the action.'],['Slow motion','Slightly slowed, smooth motion.'],['Consistent lighting','The lighting stays consistent throughout the clip.']];
 const VA=['Static camera','Still frame'],VB=['Handheld','Realistic slight camera shake','Slow push-in','Slow pan'];
-function renderVid(){
+function renderVid(){const md=S.vmode||'new',ed=md==='edit',cl=md==='clip';
+  $('vModeNew').classList.toggle('on',md==='new');$('vModeEdit').classList.toggle('on',ed);$('vModeClip').classList.toggle('on',cl);
+  $('vNewBox').hidden=md!=='new';$('vEditBox').hidden=!ed;$('vClipBox').hidden=!cl;['vCamH','vidCams','vLenL','vidLen'].forEach(id=>$(id).hidden=cl);
+  $('vidGo').textContent=ed?'Rewrite video prompt':cl?'Write prompt from clip':'Write video prompt';
+  $('vBeats').textContent=ed?'Convert to timed beats':cl?'Write it in beats (timed to the clip)':'Write it in beats (timed steps)';
+  $('vBeatsHint').textContent=ed?'Off: keeps the original format.':'Off: one flowing description with no timestamps.';
   $('vNormal').classList.toggle('on',!S.vmature);$('vMature').classList.toggle('on',!!S.vmature);$('vBeats').classList.toggle('on',!!S.vbeats);$('vidLen').value=String(S.vlen||5);
   S.vcam=S.vcam||[];const b=$('vidCams');b.innerHTML='';
   VCAM.forEach(([l])=>{const c=el('button','chip'+(S.vcam.includes(l)?' on':''),l);
@@ -652,6 +673,55 @@ const vidIns=(idea,ref)=>{
   const secs=S.vlen||5,cams=VCAM.filter(([l])=>S.vcam.includes(l)).map(x=>x[1]);
   const form=S.vbeats?'FORMAT: Write the prompt as timed beats that cover the whole clip of '+secs+' seconds, in the form "0-3s: ... 4-5s: ..." (whole-second ranges in order, together covering all '+secs+' seconds, one clear action per beat, each beat on its own line). Put a short line with the camera and style direction before the beats.':'FORMAT: Write one flowing description for a clip of about '+secs+' seconds. Do NOT use timestamps, time ranges or beat labels.';
   return 'You are an expert text-to-video prompt writer. Write one elaborate, cinematic video prompt from the idea below. The video will be generated from a reference image, so do not re-describe the face or fixed appearance of the subject in detail: refer to the subject simply (for example "the woman") and focus on what happens, how things move, the setting as it appears in the reference, the light, the mood and the camera work. Describe motion concretely and physically (what moves, how fast, in which direction), keep the actions simple enough for the clip length, and keep the subject, clothing and setting consistent throughout.\n\nIDEA:\n'+idea+(ref?'\n\nREFERENCE IMAGE (described by the user):\n'+ref:'')+'\n\n'+form+(cams.length?'\n\nCAMERA AND MOTION (include all of these in the prompt):\n- '+cams.join('\n- '):'')+'\n\nLENGTH: between 1200 and 1900 characters, and never more than 2000 characters including spaces.'+(S.vmature?'\n\nMATURE CONTENT: use direct, literal, explicit terminology for bodies, poses and actions; if the idea includes sexual or intimate actions, describe them plainly without euphemisms or softening. If the idea involves anyone under 18 in a sexual or intimate way, do not write it; reply only with: Cannot write: a person may be a minor.':'\n\nCONTENT: Keep the content suitable for a general audience: no nudity and no explicit sexual content.')+'\n\nReturn ONLY the video prompt, without a title, preamble or markdown'+(S.vbeats?' (the beats go on separate lines).':'.')};
+const vidEditIns=(orig,chg)=>{
+  const secs=(S.vmode==='clip'&&clip&&clip.dur)?Math.round(clip.dur):(S.vlen||5),cams=S.vmode==='clip'?[]:VCAM.filter(([l])=>S.vcam.includes(l)).map(x=>x[1]),timed=S.vbeats||/\b\d+\s*-\s*\d+\s*s\b/i.test(orig);
+  const form=S.vbeats?'FORMAT: Convert the prompt into timed beats that cover the whole clip of '+secs+' seconds, in the form "0-3s: ... 4-5s: ..." (whole-second ranges in order, together covering all '+secs+' seconds, one clear action per beat, each beat on its own line), with a short camera and style line before the beats.':'FORMAT: Keep the same format as the original: if it uses timed beats, keep them (adjust the times only if a change needs it); if it has no timestamps, do not add any.';
+  return 'You are an expert text-to-video prompt editor. Read the video prompt below and apply the changes the user asks for. Make the amendments logically: update every part of the prompt that a change affects (the action, the motion, the pacing, the camera and the setting) so the whole prompt stays consistent, and keep everything else as it is. Do not mention the original prompt or the changes. The video will be generated from a reference image, so do not re-describe the face or fixed appearance of the subject in detail.\n\nVIDEO PROMPT:\n"""'+orig+'"""\n\nCHANGES REQUESTED:\n'+chg+'\n\n'+form+(cams.length?'\n\nCAMERA AND MOTION (make sure the prompt also includes all of these):\n- '+cams.join('\n- '):'')+'\n\nLENGTH: about as long as the original, roughly '+orig.length+' characters and never shorter than about '+Math.round(orig.length*.9)+', but never more than 2000 characters including spaces.'+(S.vmature?'\n\nMATURE CONTENT: use direct, literal, explicit terminology for bodies, poses and actions; never soften, euphemise or drop sexual or intimate details, and write any changed actions in the same plain direct words. If the prompt or the requested changes involve anyone under 18 in a sexual or intimate way, do not write it; reply only with: Cannot write: a person may be a minor.':'\n\nCONTENT: Keep the content suitable for a general audience: no nudity and no explicit sexual content.')+'\n\nReturn ONLY the new video prompt, without a title, preamble or markdown'+(timed?' (the beats go on separate lines).':'.')};
+async function editVideo(){
+  const o=$('vidExisting').value.trim(),c=$('vidChg').value.trim();
+  if(!o)return toast('Paste the video prompt you want to change first.','error');
+  if(!c)return toast('Type what you want to change.','error');
+  if(!ls.get(KEY)){openApi();return}
+  const b=$('vidGo');b.disabled=true;b.textContent='Rewriting…';
+  try{$('vidOut').value=capPrompt(await gemini({mature:!!S.vmature},vidEditIns(o,c)));vidCount()}catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='Rewrite video prompt'}
+let clip=null,vidPrev='';
+async function loadClip(f){
+  if(!f)return;if(clip&&clip.url)URL.revokeObjectURL(clip.url);
+  const url=URL.createObjectURL(f),v=$('vidEl');clip={file:f,url,dur:0,frames:null};
+  v.src=url;$('vidPrev').hidden=false;$('vidInfo').textContent='Loading…';
+  await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r;setTimeout(r,4000)});
+  clip.dur=isFinite(v.duration)?v.duration:0;$('vidInfo').textContent=f.name+' · '+(clip.dur?clip.dur.toFixed(1)+' s':'length unknown')+' · '+fmt(f.size)}
+async function grabFrames(){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=clip.url;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('Your browser could not read this video. Try an MP4 or MOV clip.'));setTimeout(()=>no(new Error('The video took too long to load. Try a shorter clip.')),20000)});
+  const dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error('Could not read the length of the video.');
+  const N=Math.min(16,Math.max(4,Math.ceil(dur*1.5))),out=[],c=document.createElement('canvas'),x=c.getContext('2d');
+  for(let i=0;i<N;i++){const t=Math.min(dur-.05,(i+.5)*dur/N);
+    await new Promise(r=>{const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,4000)});
+    const sc=Math.min(1,768/Math.max(v.videoWidth,v.videoHeight));c.width=Math.max(1,Math.round(v.videoWidth*sc));c.height=Math.max(1,Math.round(v.videoHeight*sc));
+    x.drawImage(v,0,0,c.width,c.height);out.push({t:+t.toFixed(1),data:c.toDataURL('image/jpeg',.8).split(',')[1]})}
+  return{dur,frames:out}}
+const clipIns=(dur,fr,note)=>{
+  const ts=fr.map(f=>f.t.toFixed(1)+'s').join(', '),secs=Math.max(1,Math.round(dur));
+  const form=S.vbeats?'FORMAT: Write the prompt as timed beats that follow the real timeline of the clip (0 to '+secs+' seconds), in the form "0-3s: ... 4-5s: ..." (whole-second ranges in order, together covering the whole clip, one clear action per beat, each beat on its own line). Put a short line with the camera and style direction before the beats.':'FORMAT: Write one flowing description of the whole clip. Do NOT use timestamps, time ranges or beat labels.';
+  return 'You are an expert text-to-video prompt writer. The images that follow are frames taken in order from a video clip of about '+dur.toFixed(1)+' seconds, at these times: '+ts+'. Study how things change from frame to frame: the actions, movement and expressions of the subject, the camera work (static, handheld, push-in, pan, shake, cuts), the pacing, the setting, the light and the mood. Write one elaborate text-to-video prompt that would recreate this clip. The video will be generated from a reference image, so do not re-describe the face or fixed appearance of the subject in detail: refer to the subject simply (for example "the woman") and focus on what happens and how it moves. Describe motion concretely and physically (what moves, how fast, in which direction).'+(note?'\n\nNOTE FROM THE USER: '+note:'')+'\n\n'+form+'\n\nLENGTH: between 1200 and 1900 characters, and never more than 2000 characters including spaces.'+(S.vmature?'\n\nMATURE CONTENT: use direct, literal, explicit terminology for bodies, poses and actions; describe any sexual or intimate actions plainly without euphemisms or softening.':'\n\nCONTENT: Keep the content suitable for a general audience: no nudity and no explicit sexual content.')+'\n\nSAFETY: If anyone in the clip appears to be under 18 and the clip is sexual or intimate, do not describe it; reply only with: Cannot describe: a person may be a minor.\n\nReturn ONLY the video prompt, without a title, preamble or markdown'+(S.vbeats?' (the beats go on separate lines).':'.')};
+async function writeClip(){
+  if(!clip||!clip.file)return toast('Add a video clip first.','error');
+  if(!ls.get(KEY)){openApi();return}
+  const b=$('vidGo');b.disabled=true;b.textContent='Reading the clip…';
+  try{if(!clip.frames){const r=await grabFrames();clip.dur=r.dur;clip.frames=r.frames}
+    b.textContent='Writing…';const parts=clip.frames.flatMap(f=>[{text:'Frame at '+f.t.toFixed(1)+'s:'},{inline_data:{mime_type:'image/jpeg',data:f.data}}]);
+    $('vidOut').value=capPrompt(await gemini({mature:!!S.vmature,parts},clipIns(clip.dur,clip.frames,$('vidClipNote').value.trim())));vidCount()}
+  catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='Write prompt from clip'}
+async function refineVideo(){
+  const o=$('vidOut').value.trim(),n=$('vidNote').value.trim();
+  if(!o)return toast('Write or paste a video prompt first.','error');if(!n)return toast('Type what you want to change.','error');
+  if(!ls.get(KEY)){openApi();return}
+  const b=$('vidRefine');b.disabled=true;b.textContent='Rewriting…';
+  try{const r=capPrompt(await gemini({mature:!!S.vmature},vidEditIns(o,n)));vidPrev=o;$('vidOut').value=r;$('vidNote').value='';$('vidUndo').hidden=false;vidCount()}catch(e){toast(e.message,'error')}
+  b.disabled=false;b.textContent='Rewrite with this note'}
 const vidCount=()=>{const n=$('vidOut').value.length;$('vidCnt').textContent=n?n.toLocaleString('en')+' / 2000':''};
 async function writeVideo(){
   const idea=$('vidIdea').value.trim(),ref=$('vidRef').value.trim();
@@ -770,7 +840,7 @@ function bind(){
   $('jsonBtn').onclick=()=>{const w=withPrompts();if(!w.length)return toast('No prompts to export yet.');
     dl('mimikry-prompts-'+stamp()+'.json',JSON.stringify(w.map((it,i)=>({index:i+1,filename:it.name,dimensions:it.dims,prompt:it.prompt.trim()})),null,2),'application/json')};
   let cc=0;$('clearBtn').onclick=async()=>{if(!items.length)return;if(!cc){cc=setTimeout(()=>{cc=0;$('clearBtn').textContent='Clear all'},3000);$('clearBtn').textContent='Click again to confirm';return}clearTimeout(cc);cc=0;$('clearBtn').textContent='Clear all';items=[];sel.clear();await wipe();renderCards();renderBar();toast('All images and prompts cleared.')};
-  $('lbX').onclick=closeLb;$('expBtn').onclick=e=>{e.stopPropagation();$('expMenu').hidden=!$('expMenu').hidden};document.addEventListener('click',()=>{$('expMenu').hidden=true});$('selExp').onclick=()=>{if(full.size>=items.length)full.clear();else items.forEach(x=>full.add(x.id));renderCards();renderBar()};$('tVid').onclick=()=>setView('vid');$('vNormal').onclick=()=>{S.vmature=false;saveSoon();renderVid()};$('vMature').onclick=()=>{S.vmature=true;saveSoon();renderVid()};$('vBeats').onclick=()=>{S.vbeats=!S.vbeats;saveSoon();renderVid()};$('vidLen').onchange=e=>{S.vlen=+e.target.value;saveSoon()};$('vidGo').onclick=writeVideo;$('vidOut').oninput=vidCount;$('vidCopy').onclick=()=>copy($('vidOut').value);$('cmX').onclick=()=>$('copyModal').classList.remove('open');$('copyModal').onclick=e=>{if(e.target.id==='copyModal')$('copyModal').classList.remove('open')};$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwOut').oninput=rwCount;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+  $('lbX').onclick=closeLb;$('expBtn').onclick=e=>{e.stopPropagation();$('expMenu').hidden=!$('expMenu').hidden};document.addEventListener('click',()=>{$('expMenu').hidden=true});$('selExp').onclick=()=>{if(full.size>=items.length)full.clear();else items.forEach(x=>full.add(x.id));renderCards();renderBar()};$('tVid').onclick=()=>setView('vid');$('vNormal').onclick=()=>{S.vmature=false;saveSoon();renderVid()};$('vMature').onclick=()=>{S.vmature=true;saveSoon();renderVid()};$('vBeats').onclick=()=>{S.vbeats=!S.vbeats;saveSoon();renderVid()};$('vidLen').onchange=e=>{S.vlen=+e.target.value;saveSoon()};$('vidGo').onclick=()=>S.vmode==='edit'?editVideo():S.vmode==='clip'?writeClip():writeVideo();$('vModeNew').onclick=()=>{S.vmode='new';saveSoon();renderVid()};$('vModeEdit').onclick=()=>{S.vmode='edit';saveSoon();renderVid()};$('vModeClip').onclick=()=>{S.vmode='clip';saveSoon();renderVid()};$('vidFile').onchange=e=>{const f=e.target.files[0];e.target.value='';loadClip(f)};$('vidDrop').addEventListener('dragover',e=>e.preventDefault());$('vidDrop').addEventListener('drop',e=>{e.preventDefault();loadClip(e.dataTransfer.files[0])});$('vidRefine').onclick=refineVideo;$('vidUndo').onclick=()=>{const c=$('vidOut').value;$('vidOut').value=vidPrev;vidPrev=c;vidCount()};$('vidOut').oninput=vidCount;$('vidCopy').onclick=()=>copy($('vidOut').value);$('cmX').onclick=()=>$('copyModal').classList.remove('open');$('copyModal').onclick=e=>{if(e.target.id==='copyModal')$('copyModal').classList.remove('open')};$('delAll').onclick=deleteAll;$('talk').onclick=openChat;$('chatX').onclick=()=>{$('chat').hidden=true};$('chatClear').onclick=()=>{chat=[];renderChat()};$('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat()}};$('chatChips').onclick=e=>{if(e.target.matches('.chip')){$('chatIn').value=e.target.textContent;$('chatIn').focus()}};$('tImg').onclick=()=>setView('img');$('tRw').onclick=()=>setView('rw');$('tGen').onclick=()=>setView('gen');$('rwIn').oninput=e=>{rwItem.text=e.target.value};$('rwGo').onclick=rewrite;$('rwOut').oninput=rwCount;$('rwCopy').onclick=()=>copy($('rwOut').value);$('collapseBtn').onclick=()=>{S.open=false;renderDrawer();saveSoon();$('altSec').scrollIntoView({behavior:'smooth',block:'nearest'})};$('mkX').onclick=closeMk;$('mkImg').onclick=()=>{mk.mode='image';renderMk()};$('mkVid').onclick=()=>{mk.mode='video';renderMk()};$('mkMake').onclick=makeVid;$('mkText').oninput=()=>{mk[mk.mode==='video'?'vid':'img']=$('mkText').value};$('mkModal').onclick=e=>{if(e.target.id==='mkModal')closeMk()};$('rwX').onclick=closeRw;$('rwModal').onclick=e=>{if(e.target.id==='rwModal')closeRw()};$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeApi();closeRw();closeMk();$('chat').hidden=true}})}
 
 (async function init(){
